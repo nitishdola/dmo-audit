@@ -469,6 +469,12 @@
 
     </div>
 
+    {{-- ── Hospital authority ── --}}
+    @include('dmo.audits._authority')
+
+    @include('dmo.audits._gps', ['formId' => 'infraForm'])
+    @include('dmo.audits._draft', ['form' => 'infra', 'key' => 'new', 'formId' => 'infraForm'])
+
     {{-- ── Submit Bar ── --}}
     <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
         <button type="submit"

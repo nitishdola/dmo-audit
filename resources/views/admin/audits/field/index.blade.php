@@ -1,4 +1,4 @@
-@extends('admin.layout.layout')
+@extends('admin.layout.app')
 
 @section('main_title')
 <div class="flex flex-wrap items-center justify-between gap-3 mb-7">
@@ -34,6 +34,8 @@
 </div>
 
 <form method="GET" action="{{ route('admin.audits.field.index') }}" class="filter-bar">
+        @include('admin.audits._mis-filter-note', ['type' => 'field', 'keep' => ['submitted_by', 'from', 'to', 'hospital_id', 'finding']])
+
     <input type="text" name="search" value="{{ request('search') }}"
            placeholder="Patient name or Member ID…" class="filter-input" style="min-width:220px;">
     <select name="status" class="filter-input">

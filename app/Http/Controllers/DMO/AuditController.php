@@ -18,7 +18,17 @@ class AuditController extends Controller
 
     public function viewAllAudits(Request $request)
     {
-        $query = PmjayTreatment::with('hospital.district');
+        $query = PmjayTreatment::with('hospital.district')
+            ->select('pmjay_treatments.*')
+            // Which audits are already done for each case (shown in blue in the Actions column)
+            ->addSelect([
+                'telephonic_done' => \App\Models\Audits\TelephonicAudit::selectRaw('1')
+                    ->whereColumn('pmjay_treatment_id', 'pmjay_treatments.id')->limit(1),
+                'medical_done'    => \App\Models\Audits\MedicalAudit::selectRaw('1')
+                    ->whereColumn('audit_id', 'pmjay_treatments.id')->limit(1),
+                'home_done'       => \App\Models\Audits\BeneficiaryAudit::selectRaw('1')
+                    ->whereColumn('audit_id', 'pmjay_treatments.id')->limit(1),
+            ]);
 
         if ($request->filled('registration_id')) {
             $query->where('registration_id', 'like', '%' . $request->registration_id . '%');
@@ -32,7 +42,11 @@ class AuditController extends Controller
             $query->where('hospital_id', $request->hospital_id);
         }
 
-        // Filter by hospital's district via relationship, since pmjay_treatments has no district column of its own
+        if ($request->filled('patient_district_id')) {
+            $query->where('patient_district_id', $request->patient_district_id);
+        }
+
+        // Filter by hospital's district via relationship
         if ($request->filled('district_id')) {
             $query->whereHas('hospital', function ($q) use ($request) {
                 $q->where('district_id', $request->district_id);
@@ -47,7 +61,15 @@ class AuditController extends Controller
             $query->whereDate('preauth_init_date', '<=', $request->preauth_date_to);
         }
 
-        $audits = $query->latest()->paginate(100)->withQueryString();
+        // Sorting by Approved Amount (or defaulting to latest)
+        $sortAmount = $request->get('sort_amount');
+        if (in_array($sortAmount, ['asc', 'desc'])) {
+            $query->orderBy('amount_preauth_approved', $sortAmount);
+        } else {
+            $query->latest();
+        }
+
+        $audits = $query->paginate(300)->withQueryString();
 
         $hospitals = \App\Models\Hospital::orderBy('name')->get();
         $districts = \App\Models\District::orderBy('name')->get();

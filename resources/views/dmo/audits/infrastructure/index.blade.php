@@ -109,34 +109,7 @@
 </div>
 
 {{-- ── Filters ── --}}
-<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 mb-5">
-    <form method="GET" action="{{ route('dmo.audits.infra-audit.index') }}" class="flex flex-wrap items-end gap-3">
-        <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1.5">Date</label>
-            <input type="date" name="date" value="{{ request('date') }}" class="filter-input">
-        </div>
-        <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1.5">Hospital Type</label>
-            <select name="type" class="filter-input">
-                <option value="">All types</option>
-                <option value="Public"   {{ request('type') === 'Public'   ? 'selected' : '' }}>Public</option>
-                <option value="Private"  {{ request('type') === 'Private'  ? 'selected' : '' }}>Private</option>
-            </select>
-        </div>
-        <div class="flex gap-2 pb-0.5">
-            <button type="submit"
-                    class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
-                <i class="fas fa-filter"></i> Apply
-            </button>
-            @if(request()->hasAny(['date','type']))
-            <a href="{{ route('dmo.audits.infra-audit.index') }}"
-               class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border-2 border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-bold transition">
-                <i class="fas fa-xmark"></i> Clear
-            </a>
-            @endif
-        </div>
-    </form>
-</div>
+@include('dmo.audits._filters', ['type' => 'infra', 'route' => 'dmo.audits.infra-audit.index', 'total' => $audits->total(), 'hospitalType' => true])
 
 {{-- ── Audit Table ── --}}
 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -146,7 +119,7 @@
         <i class="fas fa-building-columns"></i>
         <p class="font-semibold text-slate-600 text-sm">No infrastructure audits found</p>
         <p class="text-xs mt-1 mb-4">
-            @if(request()->hasAny(['date','type']))
+            @if(request()->hasAny(['date','type','from','to','hospital_id','search','finding']))
                 No records match your current filters.
             @else
                 Start by creating your first audit.

@@ -1,133 +1,185 @@
-@extends('admin.layout.layout')
-
-@section('main_title')
-<div class="flex flex-wrap items-center justify-between gap-3 mb-7">
-    <div>
-        <div class="flex items-center gap-2 text-sm text-slate-400 mb-1">
-            <a href="{{ route('admin.dashboard') }}" class="hover:text-violet-600 transition-colors">
-                <i class="fas fa-chart-bar mr-1 text-xs"></i> Audit Intelligence
-            </a>
-            <span class="text-slate-300">/</span>
-            <span class="text-slate-600 font-medium">Live Audits</span>
-        </div>
-        <h1 class="text-2xl md:text-3xl font-black text-slate-900 tracking-tight" style="font-family:'Syne',sans-serif;">
-            Live Audits
-        </h1>
-        <p class="text-sm text-slate-500 mt-1">Independent on-site beneficiary verifications · admin view</p>
-    </div>
-</div>
-@endsection
-
-@section('pageCss')
-@include('admin.audits._shared_css')
-<style>
-    .page-card::before { content:''; display:block; height:3px; background:linear-gradient(90deg,#8b5cf6,#6366f1); }
-</style>
-@endsection
-
+@extends('admin.layout.app')
 @section('main_content')
 
-<div class="flex flex-wrap items-center gap-2 mb-5">
-    <span class="summary-chip chip-total"><i class="fas fa-list text-xs"></i> {{ number_format($summary->total) }} Total</span>
-    <span class="summary-chip chip-ai-pass"><i class="fas fa-robot text-xs"></i> {{ number_format($summary->ai_passed) }} AI Passed</span>
-    <span class="summary-chip chip-ai-fail"><i class="fas fa-exclamation-triangle text-xs"></i> {{ number_format($summary->ai_failed) }} AI Failed</span>
-    <span class="summary-chip chip-ai-skip"><i class="fas fa-question-circle text-xs"></i> {{ number_format($summary->ai_skipped) }} Skipped</span>
-</div>
-
-<form method="GET" action="{{ route('admin.audits.live.index') }}" class="filter-bar">
-    <input type="text" name="search" value="{{ request('search') }}"
-           placeholder="Patient, hospital, PMJAY ID…" class="filter-input" style="min-width:220px;">
-    <select name="ai_result" class="filter-input">
-        <option value="">All AI results</option>
-        <option value="passed"  {{ request('ai_result') === 'passed'  ? 'selected' : '' }}>AI Passed</option>
-        <option value="failed"  {{ request('ai_result') === 'failed'  ? 'selected' : '' }}>AI Failed</option>
-        <option value="skipped" {{ request('ai_result') === 'skipped' ? 'selected' : '' }}>AI Skipped</option>
-    </select>
-    <select name="treatment_type" class="filter-input">
-        <option value="">All types</option>
-        <option value="Surgical" {{ request('treatment_type') === 'Surgical' ? 'selected' : '' }}>Surgical</option>
-        <option value="Medical"  {{ request('treatment_type') === 'Medical'  ? 'selected' : '' }}>Medical</option>
-    </select>
-    <select name="dmo_id" class="filter-input">
-        <option value="">All DMOs</option>
-        @foreach($dmos as $dmo)
-        <option value="{{ $dmo->id }}" {{ request('dmo_id') == $dmo->id ? 'selected' : '' }}>{{ $dmo->name }}</option>
-        @endforeach
-    </select>
-    <input type="date" name="date_from" value="{{ request('date_from') }}" class="filter-input">
-    <input type="date" name="date_to"   value="{{ request('date_to') }}"   class="filter-input">
-    <button type="submit" class="filter-btn filter-btn-primary"><i class="fas fa-search mr-1"></i> Filter</button>
-    @if(request()->hasAny(['search','ai_result','treatment_type','dmo_id','date_from','date_to']))
-    <a href="{{ route('admin.audits.live.index') }}" class="filter-btn filter-btn-ghost"><i class="fas fa-times mr-1"></i> Clear</a>
-    @endif
-</form>
-
-<div class="page-card">
-    <div class="overflow-x-auto">
-        <table class="audit-table">
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Patient</th>
-                    <th>Hospital</th>
-                    <th>PMJAY ID</th>
-                    <th>Treatment</th>
-                    <th>AI Result</th>
-                    <th>DMO</th>
-                    <th>Submitted</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse($audits as $audit)
-                @php
-                    $aiSkipped = str_contains($audit->ai_validation_message ?? '', 'skipped');
-                    $aiPassed  = $audit->ai_bed_detected && $audit->ai_patient_detected;
-                @endphp
-                <tr>
-                    <td class="text-slate-400 text-xs font-mono">{{ $audit->id }}</td>
-                    <td>
-                        <span class="font-semibold text-slate-800">{{ $audit->patient_name ?? '—' }}</span>
-                        <p class="text-xs text-slate-400 mt-0.5">{{ $audit->contact_number ?? '' }}</p>
-                    </td>
-                    <td class="text-slate-600">{{ $audit->hospital_name ?? '—' }}</td>
-                    <td class="font-mono text-xs text-slate-500">{{ $audit->pmjay_id ?? '—' }}</td>
-                    <td>
-                        @if($audit->treatment_type === 'Surgical')
-                            <span class="ai-badge bg-violet-100 text-violet-700"><i class="fas fa-scalpel text-xs"></i> Surgical</span>
-                        @elseif($audit->treatment_type === 'Medical')
-                            <span class="ai-badge bg-blue-100 text-blue-700"><i class="fas fa-pills text-xs"></i> Medical</span>
-                        @else <span class="text-slate-400 text-xs">—</span> @endif
-                    </td>
-                    <td>
-                        @if($aiSkipped)
-                            <span class="ai-badge ai-skip"><i class="fas fa-question-circle text-xs"></i> Skipped</span>
-                        @elseif($aiPassed)
-                            <span class="ai-badge ai-pass"><i class="fas fa-check-circle text-xs"></i> Passed</span>
-                        @else
-                            <span class="ai-badge ai-fail"><i class="fas fa-times-circle text-xs"></i> Failed</span>
-                        @endif
-                    </td>
-                    <td class="text-slate-600 text-xs">{{ $audit->submittedBy?->name ?? '—' }}</td>
-                    <td class="text-slate-400 text-xs whitespace-nowrap">
-                        {{ $audit->created_at?->format('d M Y') }}<br>
-                        <span class="text-slate-300">{{ $audit->created_at?->format('h:i A') }}</span>
-                    </td>
-                    <td>
-                        <a href="{{ route('admin.audits.live.show', $audit->id) }}" class="action-btn" title="View">
-                            <i class="fas fa-eye text-xs"></i>
-                        </a>
-                    </td>
-                </tr>
-                @empty
-                <tr><td colspan="9"><div class="empty-state"><i class="fas fa-hospital-user"></i><p>No live audits found.</p></div></td></tr>
-                @endforelse
-            </tbody>
-        </table>
+    <!-- Page title -->
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+        <div>
+            <h1 class="text-2xl font-semibold tracking-tight">Live Audits</h1>
+            <p class="text-sm text-slate-400 mt-1">
+                All live audits submitted by DMOs
+                @if ($from || $to)
+                    · Period {{ $from?->format('Y-m-d') ?? '…' }} To {{ $to?->format('Y-m-d') ?? '…' }}
+                @endif
+            </p>
+        </div>
+        <p class="text-xs text-slate-400">Last updated <span class="num">{{ now()->format('d M Y, H:i') }}</span></p>
     </div>
-    <div class="table-footer">
-        <span>{{ $audits->total() ? 'Showing '.$audits->firstItem().'–'.$audits->lastItem().' of '.number_format($audits->total()) : 'No results' }}</span>
-        <div>{{ $audits->links() }}</div>
-    </div>
-</div>
-@endsection
+
+    <!-- ── Filters ── -->
+    <form method="GET" action="{{ route('admin.audits.live.index') }}"
+      class="flex flex-wrap items-end gap-3 mb-10 p-4 border border-slate-200 rounded-lg bg-slate-50/60">
+        @include('admin.audits._mis-filter-note', ['type' => 'live', 'keep' => ['finding']])
+
+
+        <label class="block">
+            <span class="block text-xs font-medium text-slate-500 mb-1.5">DMO</span>
+            <select name="dmo_id"
+                    class="h-9 w-44 px-2.5 rounded-md border border-slate-300 bg-white text-sm text-slate-700
+                        focus:outline-none focus:ring-2 focus:ring-accent-600/30 focus:border-accent-600">
+                <option value="">All DMOs</option>
+                @foreach ($dmos as $dmo)
+                    <option value="{{ $dmo->id }}" @selected(request('dmo_id') == $dmo->id)>{{ $dmo->name }}</option>
+                @endforeach
+            </select>
+        </label>
+
+        <label class="block">
+            <span class="block text-xs font-medium text-slate-500 mb-1.5">Patient District</span>
+            <select name="district_id"
+                    class="h-9 w-44 px-2.5 rounded-md border border-slate-300 bg-white text-sm text-slate-700
+                        focus:outline-none focus:ring-2 focus:ring-accent-600/30 focus:border-accent-600">
+                <option value="">All Districts</option>
+                @foreach ($districts as $district)
+                    <option value="{{ $district->id }}" @selected(request('district_id') == $district->id)>{{ $district->name }}</option>
+                @endforeach
+            </select>
+        </label>
+
+        <label class="block">
+            <span class="block text-xs font-medium text-slate-500 mb-1.5">Hospital</span>
+            <select name="hospital_id"
+                    class="h-9 w-52 px-2.5 rounded-md border border-slate-300 bg-white text-sm text-slate-700
+                        focus:outline-none focus:ring-2 focus:ring-accent-600/30 focus:border-accent-600">
+                <option value="">All Hospitals</option>
+                @foreach ($hospitals as $hospital)
+                    <option value="{{ $hospital->id }}" @selected(request('hospital_id') == $hospital->id)>{{ $hospital->name }}</option>
+                @endforeach
+            </select>
+        </label>
+
+        <label class="block">
+            <span class="block text-xs font-medium text-slate-500 mb-1.5">Money Charged</span>
+            <select name="money_charged"
+                    class="h-9 w-32 px-2.5 rounded-md border border-slate-300 bg-white text-sm text-slate-700
+                        focus:outline-none focus:ring-2 focus:ring-accent-600/30 focus:border-accent-600">
+                <option value="">All</option>
+                @foreach (['Yes', 'No', 'NA'] as $option)
+                    <option value="{{ $option }}" @selected(request('money_charged') === $option)>{{ $option }}</option>
+                @endforeach
+            </select>
+        </label>
+
+        <label class="block">
+            <span class="block text-xs font-medium text-slate-500 mb-1.5">Registration No.</span>
+            <input type="text" name="registration_number" value="{{ request('registration_number') }}"
+                placeholder="Search…"
+                class="h-9 w-40 px-2.5 rounded-md border border-slate-300 bg-white text-sm text-slate-700 num
+                        focus:outline-none focus:ring-2 focus:ring-accent-600/30 focus:border-accent-600">
+        </label>
+
+        <label class="block">
+            <span class="block text-xs font-medium text-slate-500 mb-1.5">From</span>
+            <input type="date" name="from" value="{{ request('from') }}"
+                class="h-9 px-2.5 rounded-md border border-slate-300 bg-white text-sm text-slate-700 num
+                        focus:outline-none focus:ring-2 focus:ring-accent-600/30 focus:border-accent-600">
+        </label>
+
+        <label class="block">
+            <span class="block text-xs font-medium text-slate-500 mb-1.5">To</span>
+            <input type="date" name="to" value="{{ request('to') }}"
+                class="h-9 px-2.5 rounded-md border border-slate-300 bg-white text-sm text-slate-700 num
+                        focus:outline-none focus:ring-2 focus:ring-accent-600/30 focus:border-accent-600">
+        </label>
+
+        <button type="submit"
+                class="h-9 inline-flex items-center gap-2 px-4 rounded-md bg-accent-600 text-white text-sm font-medium
+                    hover:bg-accent-700 transition cursor-pointer">
+            <i class="fa-solid fa-filter text-xs"></i> Apply
+        </button>
+
+        @if (request()->hasAny(['dmo_id', 'district_id', 'hospital_id', 'money_charged', 'registration_number', 'from', 'to']))
+            <a href="{{ route('admin.audits.live.index') }}"
+            class="h-9 inline-flex items-center px-3 rounded-md text-sm text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition">
+                Reset
+            </a>
+        @endif
+    </form>
+
+    <!-- ── Summary ── -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-px bg-slate-200 border border-slate-200 rounded-lg overflow-hidden mb-12">
+        <div class="bg-white p-5 border-t-2 border-live-500">
+            <p class="text-xs text-slate-600 font-semibold mb-2">Total Audits</p>
+            <p class="num text-2xl font-semibold tracking-tight">{{ number_format($summary['total']) }}</p>
+        </div>
+        <div class="bg-white p-5 border-t-2 border-live-500">
+            <p class="text-xs text-slate-600 font-semibold mb-2">Out of Pocket Expenditure</p>
+            <p class="num text-2xl font-semibold tracking-tight">{{ number_format($summary['oop']) }}</p>
+        </div>
+        
+        <div class="bg-white p-5 border-t-2 border-live-500">
+            <p class="text-xs text-slate-600 font-semibold mb-2">Discharged Patients</p>
+            <p class="num text-2xl font-semibold tracking-tight">{{ number_format($summary['discharged']) }}</p>
+        </div>
+    </section>
+
+    <!-- ── Audits table ── -->
+    <section>
+        <div class="border border-slate-200 rounded-lg overflow-hidden">
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="text-left text-xs text-slate-400 border-b border-slate-200">
+                        <th class="px-5 py-3 font-medium">#</th>
+                        <th class="px-5 py-3 font-medium">DMO</th>
+                        <th class="px-5 py-3 font-medium">Patient</th>
+                        <th class="px-5 py-3 font-medium hidden md:table-cell">Hospital</th>
+                        <th class="px-5 py-3 font-medium hidden sm:table-cell">District</th>
+                        <th class="px-5 py-3 font-medium hidden lg:table-cell">Doctor</th>
+                        <th class="px-5 py-3 font-medium hidden lg:table-cell">Money Charged</th>
+                        <th class="px-5 py-3 font-medium text-right">Submitted</th>
+                        <th class="px-5 py-3"></th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @forelse ($audits as $audit)
+                        <tr class="hover:bg-slate-50/70 transition">
+                            <td class="px-5 py-4 text-slate-400 num">{{ $audit->id }}</td>
+                            <td class="px-5 py-4 font-medium">{{ $audit->submittedBy?->name ?? '—' }}</td>
+                            <td class="px-5 py-4">{{ $audit->patient_name ?? '—' }}</td>
+                            <td class="px-5 py-4 text-slate-500 hidden md:table-cell">{{ $audit->hospital?->name ?? '—' }}</td>
+                            <td class="px-5 py-4 text-slate-500 hidden sm:table-cell">{{ $audit->district?->name ?? '—' }}</td>
+                            <td class="px-5 py-4 text-slate-500 hidden lg:table-cell">{{ $audit->treating_doctor ?? '—' }}</td>
+                            <td class="px-5 py-4 hidden lg:table-cell">
+                                @if ($audit->money_charged === 'Yes')
+                                    <span class="inline-block px-2 py-0.5 rounded text-xs font-medium bg-red-50 text-red-600">
+                                        Yes @if($audit->money_charged_amount) · ₹{{ number_format($audit->money_charged_amount, 2) }} @endif
+                                    </span>
+                                @else
+                                    <span class="inline-block px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-500">No</span>
+                                @endif
+                            </td>
+                            
+                            <td class="px-5 py-4 text-slate-400 text-right text-xs num whitespace-nowrap">
+                                {{ $audit->created_at?->format('d M Y, H:i') }}
+                            </td>
+                            <td class="px-5 py-4 text-right">
+                                <a href="{{ route('admin.audits.live.show', $audit->id) }}"
+                                   class="text-xs font-medium text-accent-700 hover:underline">View →</a>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="10" class="px-5 py-10 text-center text-sm text-slate-400">
+                                No live audits found. Adjust the filters above to widen the range.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mt-6">
+            {{ $audits->links() }}
+        </div>
+    </section>
+
+@stop

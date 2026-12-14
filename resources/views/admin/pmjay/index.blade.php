@@ -1,4 +1,4 @@
-@extends('admin.layout.layout')
+@extends('admin.layout.app')
 
 @section('page_title', 'PMJAY Records')
 

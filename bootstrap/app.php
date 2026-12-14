@@ -3,6 +3,7 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use App\Enums\UserRole;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -13,7 +14,14 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectGuestsTo(fn () => route('auth.login'));
-        $middleware->redirectUsersTo(fn () => route('dashboard'));
+
+        $middleware->redirectUsersTo(function () {
+            return match (auth()->user()?->role) {
+                UserRole::ADMIN => route('admin.dashboard'),
+                UserRole::DMO   => route('dmo.dashboard'),
+                default         => route('auth.login'),
+            };
+        });
 
         $middleware->alias([
             'role' => \App\Http\Middleware\EnsureUserHasRole::class,

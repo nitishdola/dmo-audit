@@ -3,7 +3,10 @@
 namespace App\Models\Audits;
 
 use Illuminate\Database\Eloquent\Model;
-
+use App\Models\PmjayTreatment;
+use App\Models\District;
+use App\Models\Hospital;
+use App\Models\User;
 class BeneficiaryAudit extends Model
 {
     protected $fillable = [
@@ -13,8 +16,16 @@ class BeneficiaryAudit extends Model
         'availed_services', 'hospital_id', 'symptoms',
         'admission_date', 'discharge_date', 'days_hospitalized',
         'free_food', 'treatment_given', 'surgery_scar', 'surgery_scar_remarks',
-        'photo_match', 'other_remarks', 'recommendation', 'submitted_by',
+        'photo_match',
+        'gps_photo_path', 'gps_photo_latitude', 'gps_photo_longitude',
+        'signed_audit_form_path',
+        'other_remarks', 'recommendation', 'submitted_by',
     ];
+
+    public function pmjay_treatment()
+    {
+        return $this->belongsTo(PmjayTreatment::class, 'audit_id');
+    }
 
     public function district() { return $this->belongsTo(District::class); }
     public function hospital() { return $this->belongsTo(Hospital::class); }

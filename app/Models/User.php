@@ -18,6 +18,7 @@ class User extends Authenticatable
         'name',
         'mobile',
         'role',
+        'is_active',
     ];
 
     protected $hidden = [
@@ -29,9 +30,34 @@ class User extends Authenticatable
         return [
             'role'                => UserRole::class,
             'mobile_verified_at'  => 'datetime',
+            'is_active'           => 'boolean',
         ];
     }
+    /**
+     * Whether this user is allowed to log in / act in the system.
+     */
+    public function isActive(): bool
+    {
+        return (bool) $this->is_active;
+    }
 
+    /**
+         * Scope: only active users.
+         *
+         *   User::role('dmo')->active()->get()
+         */
+    public function scopeActive(\Illuminate\Database\Eloquent\Builder $query): \Illuminate\Database\Eloquent\Builder
+        {
+            return $query->where('is_active', true);
+        }
+
+        /**
+         * Scope: only deactivated users.
+         */
+    public function scopeInactive(\Illuminate\Database\Eloquent\Builder $query): \Illuminate\Database\Eloquent\Builder
+        {
+            return $query->where('is_active', false);
+        }
     // ─── Relationships ────────────────────────────────────────────────────────
 
     public function otpCodes(): HasMany

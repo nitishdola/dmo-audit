@@ -3,75 +3,83 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\PmjayAudit;
+use App\Models\Audits\TelephonicAudit;
 use App\Models\User;
+use App\Models\District;
+use App\Models\Hospital;
+use App\Models\AuditConclusion;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
 class AdminTelephonicAuditController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = PmjayAudit::with(['treatment.hospital', 'district', 'telephonicAudit.submittedBy'])
-            ->where('audit_type', 'telephonic')
-            ->latest('pmjay_audits.created_at');
+        /* ── Filter options ── */
+        $dmos        = User::role('dmo')->orderBy('name')->select('id', 'name')->get();
+        $districts   = District::orderBy('name')->select('id', 'name')->get();
+        $hospitals   = Hospital::orderBy('name')->select('id', 'name')->get();
+        $conclusions = AuditConclusion::orderBy('id')->get();
 
-        // Filters
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
-        }
-        if ($request->filled('district_id')) {
-            $query->where('district_id', $request->district_id);
-        }
-        if ($request->filled('dmo_id')) {
-            $query->where('assigned_to', $request->dmo_id);
-        }
-        if ($request->filled('search')) {
-            $term = '%' . $request->search . '%';
-            $query->whereHas('treatment', fn($q) => $q
-                ->where('patient_name', 'like', $term)
-                ->orWhere('member_id',  'like', $term)
-            );
-        }
-        if ($request->filled('date_from')) {
-            $query->whereDate('pmjay_audits.created_at', '>=', $request->date_from);
-        }
-        if ($request->filled('date_to')) {
-            $query->whereDate('pmjay_audits.created_at', '<=', $request->date_to);
-        }
+        /* ── Filters ── */
+        $dmoId        = $request->integer('dmo_id') ?: null;
+        $districtId   = $request->integer('district_id') ?: null;
+        $hospitalId   = $request->integer('hospital_id') ?: null;
+        $conclusionId = $request->integer('conclusion_id') ?: null;
+        $search       = trim((string) $request->input('search')) ?: null;
 
-        $audits    = $query->paginate(100)->withQueryString();
-        $districts = \App\Models\District::orderBy('name')->get();
-        $dmos      = \App\Models\User::role('dmo')->orderBy('name')->get();
+        $from = $request->filled('from') ? Carbon::parse($request->input('from'))->startOfDay() : null;
+        $to   = $request->filled('to')   ? Carbon::parse($request->input('to'))->endOfDay()     : null;
 
-        // Summary chips
+        $base = TelephonicAudit::query()
+            ->when($dmoId,        fn ($q) => $q->where('submitted_by', $dmoId))
+            ->when($conclusionId, fn ($q) => $q->where('audit_conclusion_id', $conclusionId))
+            ->when($districtId,   fn ($q) => $q->whereHas('pmjay_treatment',
+                fn ($t) => $t->where('patient_district_id', $districtId)))
+            ->when($hospitalId,   fn ($q) => $q->whereHas('pmjay_treatment',
+                fn ($t) => $t->where('hospital_id', $hospitalId)))
+            ->when($search,       fn ($q) => $q->whereHas('pmjay_treatment',
+                fn ($t) => $t->where(fn ($w) => $w
+                    ->where('patient_name', 'like', "%{$search}%")
+                    ->orWhere('member_id',  'like', "%{$search}%"))))
+            ->when($from,         fn ($q) => $q->where('created_at', '>=', $from))
+            ->when($to,           fn ($q) => $q->where('created_at', '<=', $to));
 
-        $summary_query = PmjayAudit::where('audit_type', 'telephonic');
+        /* ── Summary (respects filters) ── */
+        $summary = [
+            'total'         => (clone $base)->count(),
+            'by_conclusion' => (clone $base)
+                ->selectRaw('audit_conclusion_id, COUNT(*) as cnt')
+                ->groupBy('audit_conclusion_id')
+                ->pluck('cnt', 'audit_conclusion_id'),
+        ];
 
-        if ($request->filled('district_id')) {
-            $summary_query->where('district_id', $request->district_id);
-        }
-        if ($request->filled('dmo_id')) {
-            $summary_query->where('assigned_to', $request->dmo_id);
-        }
+        /* ── Listing ── */
+        $audits = (clone $base)
+            ->with([
+                'submittedBy',
+                'audit_conclusion',
+                'pmjay_treatment.hospital',
+                'pmjay_treatment.patientDistrict',
+            ])
+            ->latest()
+            ->paginate(25)
+            ->withQueryString();
 
-        $summary = $summary_query->selectRaw("
-                COUNT(*) AS total,
-                SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) AS completed,
-                SUM(CASE WHEN status = 'pending'   THEN 1 ELSE 0 END) AS pending
-            ")->first();
-
-        return view('admin.audits.telephonic.index', compact('audits', 'districts', 'dmos', 'summary'));
+        return view('admin.audits.telephonic.index', compact(
+            'audits', 'dmos', 'districts', 'hospitals', 'conclusions', 'summary', 'from', 'to'
+        ));
     }
 
     public function show(int $id): View
     {
-        $audit = PmjayAudit::with([
-            'treatment.hospital',
-            'treatment.hospital.district',
-            'district',
-            'telephonicAudit.submittedBy',
-        ])->where('audit_type', 'telephonic')->findOrFail($id);
+        $audit = TelephonicAudit::with([
+            'submittedBy',
+            'audit_conclusion',
+            'pmjay_treatment.hospital.district',
+            'pmjay_treatment.patientDistrict',
+        ])->findOrFail($id);
 
         return view('admin.audits.telephonic.show', compact('audit'));
     }

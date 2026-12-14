@@ -175,7 +175,16 @@
 
 @section('main_content')
 
-@php $isCompleted = $audit->status === 'completed_1'; @endphp
+@php
+    $isCompleted = $audit->status === 'completed_1';   // legacy field-visit branch (unused)
+    $done = $done ?? null;                              // saved MedicalAudit for this case, if any
+    // Value for a form field: what was just typed (after a validation error), else what is saved
+    $v = function (string $name) use ($done) {
+        $saved = $done?->{$name};
+        if ($saved instanceof \DateTimeInterface) $saved = $saved->format('Y-m-d\TH:i');
+        return old($name, $saved);
+    };
+@endphp
 
 {{-- ════════════ CASE DETAILS (always visible) ════════════ --}}
 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden mb-6">
@@ -184,7 +193,7 @@
             <i class="fas fa-info-circle text-emerald-600 text-sm"></i>
         </div>
         <h3 class="font-medium text-slate-700 text-sm md:text-base">Case information · pre‑authorisation summary</h3>
-        @if($isCompleted)
+        @if($isCompleted || $done)
         <span class="ml-auto inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-700 text-xs px-3 py-1 rounded-full font-bold">
             <i class="fas fa-check-circle"></i> Completed
         </span>
@@ -385,8 +394,28 @@
         Medical Audit observations
     </h3>
 
+    @if($done)
+    <div class="mb-5 flex flex-wrap items-center gap-3 p-4 rounded-xl border border-emerald-200 bg-emerald-50">
+        <div class="h-9 w-9 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0"><i class="fas fa-check"></i></div>
+        <div class="text-sm">
+            <p class="font-semibold text-emerald-800">Medical Audit completed</p>
+            <p class="text-emerald-700 text-xs mt-0.5">
+                Submitted by {{ $done->submittedBy?->name ?? '—' }} on {{ $done->created_at?->format('d M Y, h:i A') }}. The answers below are read-only.
+            </p>
+        </div>
+        @if($done->submitted_by === auth()->id())
+            <a href="{{ route('dmo.audits.medical.show', $done->id) }}" class="ml-auto text-xs font-semibold text-emerald-700 hover:underline">View full audit →</a>
+        @endif
+    </div>
+    @endif
+
+    @if(session('error'))
+    <div class="mb-5 p-3 rounded-xl border border-rose-200 bg-rose-50 text-sm text-rose-700"><i class="fas fa-exclamation-triangle mr-1"></i> {{ session('error') }}</div>
+    @endif
+
     <form id="medicalAuditForm" method="POST" action="{{ route('dmo.audits.medical.store', $audit->id) }}" enctype="multipart/form-data">
         @csrf
+        <fieldset @disabled($done) class="contents">
 
         @if ($errors->any())
         <div class="obs-card" style="border:2px solid #fda4af; background:#fff1f2; margin-bottom:1.25rem;">
@@ -412,27 +441,27 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="obs-card">
                 <span class="obs-label">Name of Patient</span>
-                <input type="text" name="patient_name" value="{{ old('patient_name') }}" placeholder="Enter patient name" class="field-input">
+                <input type="text" readonly="true" name="patient_name" value="{{ $audit->patient_name }}" placeholder="Enter patient name" class="field-input">
             </div>
             <div class="obs-card">
                 <span class="obs-label">Package Booked</span>
-                <input type="text" name="package_booked" value="{{ old('package_booked') }}" placeholder="Enter package name" class="field-input">
+                <input type="text" name="package_booked" value="{{ $v('package_booked') }}" placeholder="Enter package name" class="field-input">
             </div>
             <div class="obs-card">
                 <span class="obs-label">Name of Treating Doctor</span>
-                <input type="text" name="treating_doctor" value="{{ old('treating_doctor') }}" placeholder="Enter doctor's name" class="field-input">
+                <input type="text" name="treating_doctor" value="{{ $v('treating_doctor') }}" placeholder="Enter doctor's name" class="field-input">
             </div>
             <div class="obs-card">
                 <span class="obs-label">Specialization of Treating Doctor</span>
-                <input type="text" name="doctor_specialization" value="{{ old('doctor_specialization') }}" placeholder="e.g. Orthopaedics, Cardiology" class="field-input">
+                <input type="text" name="doctor_specialization" value="{{ $v('doctor_specialization') }}" placeholder="e.g. Orthopaedics, Cardiology" class="field-input">
             </div>
             <div class="obs-card">
                 <span class="obs-label">Date &amp; Time of Hospital Admission <span class="text-slate-400 font-normal text-xs">(as per hospital file)</span></span>
-                <input type="datetime-local" name="admission_datetime" value="{{ old('admission_datetime') }}" class="field-input">
+                <input type="datetime-local" name="admission_datetime" value="{{ $v('admission_datetime') }}" class="field-input">
             </div>
             <div class="obs-card">
                 <span class="obs-label">Date &amp; Time of Hospital Discharge <span class="text-slate-400 font-normal text-xs">(as per hospital file)</span></span>
-                <input type="datetime-local" name="discharge_datetime" value="{{ old('discharge_datetime') }}" class="field-input">
+                <input type="datetime-local" name="discharge_datetime" value="{{ $v('discharge_datetime') }}" class="field-input">
             </div>
         </div>
 
@@ -443,11 +472,11 @@
                 <div class="obs-row">
                     <div class="tt-group" id="treatment-type-group">
                         <label id="lbl-surgical" onclick="selectTT('Surgical')">
-                            <input type="radio" name="treatment_type" value="Surgical" {{ old('treatment_type') === 'Surgical' ? 'checked' : '' }}>
+                            <input type="radio" name="treatment_type" value="Surgical" {{ $v('treatment_type') === 'Surgical' ? 'checked' : '' }}>
                             <i class="fas fa-scalpel text-xs"></i> Surgical
                         </label>
                         <label id="lbl-medical" onclick="selectTT('Medical')">
-                            <input type="radio" name="treatment_type" value="Medical" {{ old('treatment_type') === 'Medical' ? 'checked' : '' }}>
+                            <input type="radio" name="treatment_type" value="Medical" {{ $v('treatment_type') === 'Medical' ? 'checked' : '' }}>
                             <i class="fas fa-pills text-xs"></i> Medical
                         </label>
                     </div>
@@ -455,7 +484,7 @@
             </div>
             <div class="obs-card">
                 <span class="obs-label">Diagnosis</span>
-                <input type="text" name="diagnosis" value="{{ old('diagnosis') }}" placeholder="Primary diagnosis" class="field-input">
+                <input type="text" name="diagnosis" value="{{ $v('diagnosis') }}" placeholder="Primary diagnosis" class="field-input">
             </div>
         </div>
 
@@ -496,7 +525,7 @@
         <div class="obs-card" style="margin-top:.625rem;">
             <span class="obs-label">{{ $label }}</span>
             @if($sub)<p class="obs-sub">{{ $sub }}</p>@endif
-            <textarea name="lama_reason" rows="2" placeholder="Reason patient left against medical advice (if applicable)…" class="field-input">{{ old('lama_reason') }}</textarea>
+            <textarea name="lama_reason" rows="2" placeholder="Reason patient left against medical advice (if applicable)…" class="field-input">{{ $v('lama_reason') }}</textarea>
         </div>
         @else
         <div class="obs-card {{ $surgicalOnly ? 'surgical-row' : '' }}" style="margin-top:.625rem; {{ $surgicalOnly ? 'border-color:#ede9fe;' : '' }}">
@@ -506,14 +535,14 @@
             @if($sub)<p class="obs-sub">{{ $sub }}</p>@endif
             <div class="obs-row">
                 <div class="radio-group">
-                    <input type="radio" name="{{ $name }}" id="{{ $name }}_yes" value="Yes" {{ old($name) === 'Yes' ? 'checked' : '' }}>
+                    <input type="radio" name="{{ $name }}" id="{{ $name }}_yes" value="Yes" {{ $v($name) === 'Yes' ? 'checked' : '' }}>
                     <label for="{{ $name }}_yes">Yes</label>
-                    <input type="radio" name="{{ $name }}" id="{{ $name }}_no"  value="No"  {{ old($name) === 'No'  ? 'checked' : '' }}>
+                    <input type="radio" name="{{ $name }}" id="{{ $name }}_no"  value="No"  {{ $v($name) === 'No'  ? 'checked' : '' }}>
                     <label for="{{ $name }}_no">No</label>
-                    <input type="radio" name="{{ $name }}" id="{{ $name }}_na"  value="NA"  {{ old($name) === 'NA'  ? 'checked' : '' }}>
+                    <input type="radio" name="{{ $name }}" id="{{ $name }}_na"  value="NA"  {{ $v($name) === 'NA'  ? 'checked' : '' }}>
                     <label for="{{ $name }}_na">N/A</label>
                 </div>
-                <input type="text" name="{{ $name }}_remarks" value="{{ old($name.'_remarks') }}" placeholder="Remarks (optional)" class="field-input" style="flex:1;min-width:160px;">
+                <input type="text" name="{{ $name }}_remarks" value="{{ $v($name.'_remarks') }}" placeholder="Remarks (optional)" class="field-input" style="flex:1;min-width:160px;">
             </div>
         </div>
         @endif
@@ -525,13 +554,25 @@
         <div class="obs-card">
             <span class="obs-label">Do all documents align and justify the need and treatment given?</span>
             <p class="obs-sub">Explain with remarks. This is the summary conclusion of the Medical Audit.</p>
-            <textarea name="overall_remarks" rows="5" placeholder="Enter your overall remarks and justification…" class="field-input">{{ old('overall_remarks') }}</textarea>
+            <textarea name="overall_remarks" rows="5" placeholder="Enter your overall remarks and justification…" class="field-input">{{ $v('overall_remarks') }}</textarea>
         </div>
 
         
 
         {{-- ── Attachments — MANDATORY ── --}}
         <div class="section-badge"><span>Supporting Attachments</span></div>
+        @if($done)
+        <div class="obs-card">
+            @forelse($done->attachments as $att)
+                <div class="flex items-center justify-between gap-3 text-sm">
+                    <span class="text-slate-700"><i class="fas {{ str_ends_with(strtolower($att->file_path), '.pdf') ? 'fa-file-pdf text-rose-500' : 'fa-image text-sky-500' }} mr-1.5"></i>{{ $att->name }}</span>
+                    <a href="{{ asset('storage/' . $att->file_path) }}" target="_blank" class="ro-attach-link"><i class="fas fa-external-link-alt"></i> Open</a>
+                </div>
+            @empty
+                <span class="text-sm text-slate-400">No attachments were uploaded.</span>
+            @endforelse
+        </div>
+        @else
         <div class="obs-card" style="border:2px solid #bfdbfe; background:#eff6ff;">
             <div class="flex items-center justify-between flex-wrap gap-2">
                 <div>
@@ -546,8 +587,16 @@
                 <i class="fas fa-exclamation-triangle mr-1"></i> At least one attachment with a name and file is required.
             </p>
         </div>
+        @endif
+        </fieldset>
+
+        @unless($done)
+            @include('dmo.audits._gps', ['formId' => 'medicalAuditForm'])
+            @include('dmo.audits._draft', ['form' => 'medical', 'key' => $audit->id, 'formId' => 'medicalAuditForm'])
+        @endunless
 
         {{-- Submit row --}}
+        @unless($done)
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-6 mt-6 border-t border-slate-200">
             <button type="submit" id="btn-submit"
                     class="flex-1 sm:flex-none px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 disabled:bg-slate-300 disabled:cursor-not-allowed disabled:shadow-none text-white font-medium text-sm flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all">
@@ -558,6 +607,7 @@
                 <i class="fas fa-undo-alt"></i> Reset
             </button>
         </div>
+        @endunless
     </form>
 </div>
 
@@ -617,6 +667,9 @@ function toast(type, title, message, duration) {
 var _selectedTT = null;
 
 function selectTT(val) {
+    // read-only (completed) form: keep the saved choice
+    var first = document.querySelector('input[name="treatment_type"]');
+    if (_selectedTT && first && first.matches(':disabled')) return;
     _selectedTT = val;
     document.querySelectorAll('input[name="treatment_type"]').forEach(function(r) {
         r.checked = (r.value === val);
@@ -678,8 +731,10 @@ function selectTT(val) {
         attachList.appendChild(row);
         attachErr.style.display = 'none';
     }
-    btnAdd.addEventListener('click', addAttachmentRow);
-    addAttachmentRow();
+    if (btnAdd) {                       // not shown when the audit is already completed
+        btnAdd.addEventListener('click', addAttachmentRow);
+        addAttachmentRow();
+    }
 
     /* ═══ Surgical-only field visibility ═══ */
     window.applySurgicalVisibility = function () {
@@ -688,7 +743,9 @@ function selectTT(val) {
             el.style.display = isSurgical ? 'flex' : 'none';
         });
     };
-    // run once on load in case old() pre-selected a value
+    // run once on load: a saved (completed) or re-filled value pre-selects the treatment type
+    const preTT = document.querySelector('input[name="treatment_type"]:checked');
+    if (preTT) selectTT(preTT.value);
     if (_selectedTT) applySurgicalVisibility();
 
     /* ═══ Form validation ═══ */

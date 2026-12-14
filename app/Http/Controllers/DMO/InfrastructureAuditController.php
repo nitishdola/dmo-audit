@@ -26,9 +26,12 @@ class InfrastructureAuditController extends Controller
      */
     public function index(Request $request): View
     {
-        $audits = InfrastructureAudit::with('submittedBy')
+        $query = InfrastructureAudit::with('submittedBy')
             ->when($request->date, fn ($q) => $q->byDate($request->date))
             ->when($request->type, fn ($q) => $q->byType($request->type))
+            ->where('submitted_by', auth()->user()->id);
+        \App\Services\DmoAuditFilter::apply($query, 'infra', $request);
+        $audits = $query
             ->latest('investigation_date')
             ->paginate(20)
             ->withQueryString();
@@ -53,12 +56,17 @@ class InfrastructureAuditController extends Controller
      */
     public function store(StoreInfraAuditRequest $request): RedirectResponse
     {
+        // Device location at submission + hospital authority (required)
+        $request->validate(\App\Support\AuditExtras::rules(authority: true), \App\Support\AuditExtras::messages());
+
         $infraAudit = $this->service->store(
             $request->validated(),
             $request->file('banner_photo'),
             $request->file('additional_files', []),
             $request->input('additional_file_names', []),
         );
+        $infraAudit->forceFill(\App\Support\AuditExtras::attributes($request, authority: true, dir: 'infra-audits/authority'))->save();
+        \App\Models\AuditDraft::forget('infra');
 
         return redirect()
             ->route('dmo.audits.infra-audit.show', $infraAudit)

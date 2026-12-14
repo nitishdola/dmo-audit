@@ -3,6 +3,8 @@
 namespace App\Models\Audits;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\PmjayTreatment;
+use App\Models\User;
 
 class MedicalAudit extends Model
 {
@@ -92,6 +94,11 @@ class MedicalAudit extends Model
         'admission_datetime' => 'datetime',
         'discharge_datetime' => 'datetime',
     ];
+
+    public function pmjay_treatment()
+    {
+        return $this->belongsTo(PmjayTreatment::class, 'audit_id');
+    }
 
     public function attachments()
     {

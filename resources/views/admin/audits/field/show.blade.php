@@ -1,16 +1,19 @@
-@extends('admin.layout.layout')
+@extends('admin.layout.app')
 
 @section('main_title')
-<div class="flex items-center gap-2 text-sm text-slate-400 mb-5">
+<div class="no-print flex items-center gap-2 text-sm text-slate-400 mb-5">
     <a href="{{ route('admin.audits.field.index') }}" class="hover:text-amber-600 transition-colors">
         <i class="fas fa-arrow-left mr-1 text-xs"></i> Field Visits
     </a>
     <span class="text-slate-300">/</span>
     <span class="text-slate-600 font-medium">Audit #{{ $audit->id }}</span>
 </div>
+<div class="flex flex-wrap items-start justify-between gap-3">
 <h1 class="text-2xl font-black text-slate-900 tracking-tight mb-1" style="font-family:'Syne',sans-serif;">
-    Field Visit
+    Field Visit <span class="text-slate-400 font-semibold">#{{ $audit->id }}</span>
 </h1>
+@include('admin._print-button', ['filename' => 'Field-Visit-Audit-' . $audit->id])
+</div>
 <p class="text-sm text-slate-500 mb-7">
     {{ $audit->treatment?->patient_name ?? '—' }} · {{ $audit->treatment?->hospital?->name ?? '—' }}
 </p>
@@ -224,6 +227,6 @@
 
 <div class="flex items-center justify-between text-xs text-slate-400 mt-4 pt-4 border-t border-slate-200">
     <span><i class="fas fa-shield-alt text-amber-500 mr-1"></i> PMJAY Assam · Admin · Field Visit #{{ $audit->id }}</span>
-    <a href="{{ route('admin.audits.field.index') }}" class="text-amber-600 hover:underline">← Back to list</a>
+    <a href="{{ route('admin.audits.field.index') }}" class="no-print text-amber-600 hover:underline">← Back to list</a>
 </div>
 @endsection

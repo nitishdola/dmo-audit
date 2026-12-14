@@ -41,7 +41,9 @@ class LiveAuditController extends Controller
      */
     public function store(StoreLiveAuditRequest $request): RedirectResponse
     {
-        //dd($request->all());
+        // Device location at submission + hospital authority (required)
+        $request->validate(\App\Support\AuditExtras::rules(authority: true), \App\Support\AuditExtras::messages());
+
         $liveAudit = DB::transaction(function () use ($request) {
 
             $bedPhotoPath = $request->file('bed_photo')
@@ -109,6 +111,7 @@ class LiveAuditController extends Controller
 
                 'other_remarks' => $request->other_remarks,
             ]);
+            $liveAudit->forceFill(\App\Support\AuditExtras::attributes($request, authority: true, dir: 'live-audits/authority'))->save();
 
             if ($request->has('attachments')) {
                 foreach ($request->attachments as $index => $attachment) {
@@ -127,54 +130,23 @@ class LiveAuditController extends Controller
             return $liveAudit;
         });
 
+        \App\Models\AuditDraft::forget('live');
+
         return redirect()
-            ->route('dmo.audits.live-audit.show', $liveAudit->id)
+            ->route('dmo.audits.live_audit.show', $liveAudit->id)
             ->with('success', 'Live audit submitted successfully.');
     }
 
-    /**
-     * List all live audits submitted by this DMO, newest first.
-     *
-     * GET /dmo/live-audit
-     */
-    public function viewAll(Request $request): View
+    public function viewAll(\Illuminate\Http\Request $request): View
     {
-        $query = LiveAudit::with('attachments')
-            ->where('submitted_by', auth()->id())
-            ->latest();
+        $query = LiveAudit::with(['hospital', 'district'])
+            ->where('submitted_by', auth()->id());
+        \App\Services\DmoAuditFilter::apply($query, 'live', $request);
+        $audits = $query->latest()
+            ->paginate(600)
+            ->withQueryString();
 
-        // Optional status filter: ai_passed | ai_skipped | all (default)
-        if ($request->filled('filter')) {
-            match ($request->filter) {
-                'ai_passed'  => $query->where('ai_bed_detected', true)
-                                      ->where('ai_patient_detected', true),
-                'ai_skipped' => $query->where('ai_validation_message', 'like', '%skipped%'),
-                default      => null,
-            };
-        }
-
-        // Optional search: patient name or hospital
-        if ($request->filled('search')) {
-            $term = '%' . $request->search . '%';
-            $query->where(function ($q) use ($term) {
-                $q->where('patient_name',  'like', $term)
-                  ->orWhere('hospital_name', 'like', $term)
-                  ->orWhere('pmjay_id',      'like', $term);
-            });
-        }
-
-        $liveAudits = $query->paginate(15)->withQueryString();
-
-        // Summary counts for filter chips
-        $stats = LiveAudit::where('submitted_by', auth()->id())
-            ->selectRaw("
-                COUNT(*)                                                              AS total,
-                SUM(CASE WHEN ai_bed_detected = 1
-                          AND ai_patient_detected = 1              THEN 1 ELSE 0 END) AS ai_passed,
-                SUM(CASE WHEN ai_validation_message LIKE '%skipped%' THEN 1 ELSE 0 END) AS ai_skipped
-            ")
-            ->first();
-
-        return view('dmo.audits.live.view_all', compact('liveAudits', 'stats'));
+        return view('dmo.audits.live.view_all', compact('audits'));
     }
+    
 }

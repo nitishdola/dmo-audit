@@ -11,9 +11,10 @@ use App\Models\AuditConclusion;
 
 class TelephonicAuditController extends Controller
 {
-    public function viewAudits() {
-        $query = PmjayTreatment::with('hospital');
-        $audits = $query->latest()->paginate(100);
+    public function viewAudits(Request $request) {
+        $query = TelephonicAudit::with('pmjay_treatment', 'pmjay_treatment.hospital', 'audit_conclusion')->where('submitted_by', auth()->user()->id);
+        \App\Services\DmoAuditFilter::apply($query, 'telephonic', $request);
+        $audits = $query->latest()->paginate(600)->withQueryString();
         return view('dmo.audits.telephonic.view_all_audits', compact('audits'));
     }
 

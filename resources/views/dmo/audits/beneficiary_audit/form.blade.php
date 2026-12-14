@@ -87,6 +87,17 @@
     #btn-add-member:hover { border-color:#059669; color:#059669; background:#f0fdf4; }
     .member-header { display:grid; grid-template-columns:1fr 1fr 100px 80px 1fr auto; gap:.5rem; padding:0 .875rem; font-size:.68rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:#94a3b8; margin-bottom:.4rem; }
 
+    /* ── File upload ── */
+    .file-drop { display:flex; align-items:center; gap:.75rem; padding:.65rem .875rem; border:2px dashed #cbd5e1; border-radius:.75rem; background:#f8fafc; font-size:.85rem; color:#64748b; cursor:pointer; transition:border-color .15s,background .15s; }
+    .file-drop:hover { border-color:#34d399; background:#f0fdf4; }
+    .file-drop input[type="file"] { display:none; }
+    .file-drop .file-drop-icon { width:2rem; height:2rem; border-radius:9999px; background:#e2e8f0; color:#64748b; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .file-drop-filename { font-weight:600; color:#334155; }
+    .gps-status { font-size:.72rem; display:flex; align-items:center; gap:.35rem; }
+    .gps-status.pending { color:#94a3b8; }
+    .gps-status.ok { color:#059669; }
+    .gps-status.err { color:#e11d48; }
+
     @media (max-width: 720px) {
         .member-row, .member-header { grid-template-columns: 1fr; }
         .member-header { display:none; }
@@ -96,7 +107,7 @@
 
 @section('main_content')
 
-<form id="beneficiaryAuditForm" method="POST" action="{{ route('dmo.audits.beneficiary_audit.store', $audit->id) }}">
+<form id="beneficiaryAuditForm" method="POST" action="{{ route('dmo.audits.beneficiary_audit.store', $audit->id) }}" enctype="multipart/form-data">
     @csrf
 
     @if ($errors->any())
@@ -122,19 +133,19 @@
             <div class="h-8 w-8 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">
                 <i class="fas fa-id-card text-emerald-600 text-sm"></i>
             </div>
-            Patient Information
+            Patient Information 
         </h3>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="obs-card">
                 <span class="obs-label">PM-JAY Family ID <span class="text-rose-500">*</span></span>
-                <input type="text" name="pmjay_family_id" value="{{ old('pmjay_family_id') }}" placeholder="Enter PM-JAY Family ID"
+                <input type="text" name="pmjay_family_id" value="{{ $audit->member_id }}" placeholder="Enter PM-JAY Family ID"
                        class="field-input @error('pmjay_family_id') border-rose-400 bg-rose-50 @enderror" required>
                 @error('pmjay_family_id') <p class="text-rose-600 text-xs mt-1"><i class="fas fa-exclamation-circle mr-1"></i>{{ $message }}</p> @enderror
             </div>
             <div class="obs-card">
                 <span class="obs-label">Name <span class="text-rose-500">*</span></span>
-                <input type="text" name="name" value="{{ old('name') }}" placeholder="Beneficiary's full name"
+                <input type="text" name="name" value="{{ $audit->patient_name }}" placeholder="Beneficiary's full name"
                        class="field-input @error('name') border-rose-400 bg-rose-50 @enderror" required>
                 @error('name') <p class="text-rose-600 text-xs mt-1"><i class="fas fa-exclamation-circle mr-1"></i>{{ $message }}</p> @enderror
             </div>
@@ -280,19 +291,21 @@
                 <div class="obs-card">
                     <span class="obs-label">When did s/he get admitted? <span class="text-rose-500">*</span></span>
                     <input type="date" name="admission_date" id="admission_date" value="{{ old('admission_date') }}"
+                           min="2015-01-01" max="{{ now()->format('Y-m-d') }}"
                            class="field-input @error('admission_date') border-rose-400 bg-rose-50 @enderror">
                     @error('admission_date') <p class="text-rose-600 text-xs mt-1"><i class="fas fa-exclamation-circle mr-1"></i>{{ $message }}</p> @enderror
                 </div>
                 <div class="obs-card">
                     <span class="obs-label">When did s/he get discharged? <span class="text-rose-500">*</span></span>
                     <input type="date" name="discharge_date" id="discharge_date" value="{{ old('discharge_date') }}"
+                           min="2015-01-01" max="{{ now()->format('Y-m-d') }}"
                            class="field-input @error('discharge_date') border-rose-400 bg-rose-50 @enderror">
                     @error('discharge_date') <p class="text-rose-600 text-xs mt-1"><i class="fas fa-exclamation-circle mr-1"></i>{{ $message }}</p> @enderror
                 </div>
 
                 <div class="obs-card">
                     <span class="obs-label">For how many days was s/he hospitalized? <span class="text-rose-500">*</span></span>
-                    <input type="number" min="1" name="days_hospitalized" value="{{ old('days_hospitalized') }}" placeholder="Number of days"
+                    <input type="number" min="0" name="days_hospitalized" value="{{ old('days_hospitalized') }}" placeholder="Number of days"
                            class="field-input @error('days_hospitalized') border-rose-400 bg-rose-50 @enderror">
                     @error('days_hospitalized') <p class="text-rose-600 text-xs mt-1"><i class="fas fa-exclamation-circle mr-1"></i>{{ $message }}</p> @enderror
                 </div>
@@ -341,7 +354,46 @@
             </div>
         </div>
 
-        
+        {{-- Supporting Documents — optional, independent of availed_services --}}
+        <div class="section-badge"><span>Supporting Documents <span class="normal-case font-normal text-slate-400">(optional)</span></span></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="obs-card">
+                <span class="obs-label">GPS Photo</span>
+                <p class="obs-sub">A geotagged photo taken at the beneficiary's home, if available.</p>
+
+                <label class="file-drop" for="gps_photo">
+                    <span class="file-drop-icon"><i class="fas fa-camera"></i></span>
+                    <span class="flex-1 min-w-0">
+                        <span class="file-drop-filename" id="gps_photo_filename">Choose a photo…</span>
+                    </span>
+                    <input type="file" name="gps_photo" id="gps_photo" accept="image/*" >
+                </label>
+
+                <input type="hidden" name="gps_photo_latitude" id="gps_photo_latitude" value="{{ old('gps_photo_latitude') }}">
+                <input type="hidden" name="gps_photo_longitude" id="gps_photo_longitude" value="{{ old('gps_photo_longitude') }}">
+                <p class="gps-status pending" id="gps_status"><i class="fas fa-location-dot"></i> Location will be captured automatically when you choose a photo.</p>
+
+                @error('gps_photo') <p class="text-rose-600 text-xs mt-1"><i class="fas fa-exclamation-circle mr-1"></i>{{ $message }}</p> @enderror
+                @error('gps_photo_latitude') <p class="text-rose-600 text-xs mt-1"><i class="fas fa-exclamation-circle mr-1"></i>{{ $message }}</p> @enderror
+                @error('gps_photo_longitude') <p class="text-rose-600 text-xs mt-1"><i class="fas fa-exclamation-circle mr-1"></i>{{ $message }}</p> @enderror
+            </div>
+
+            <div class="obs-card">
+                <span class="obs-label">Signed Audit Format</span>
+                <p class="obs-sub">Photo or scan of the audit format signed by the beneficiary, if collected.</p>
+
+                <label class="file-drop" for="signed_audit_form">
+                    <span class="file-drop-icon"><i class="fas fa-file-signature"></i></span>
+                    <span class="flex-1 min-w-0">
+                        <span class="file-drop-filename" id="signed_audit_form_filename">Choose a file (image or PDF)…</span>
+                    </span>
+                    <input type="file" name="signed_audit_form" id="signed_audit_form" accept="image/*,application/pdf">
+                </label>
+
+                @error('signed_audit_form') <p class="text-rose-600 text-xs mt-1"><i class="fas fa-exclamation-circle mr-1"></i>{{ $message }}</p> @enderror
+            </div>
+        </div>
 
         {{-- Remarks --}}
         <div class="section-badge"><span>Auditor Remarks</span></div>
@@ -357,6 +409,10 @@
                       class="field-input @error('recommendation') border-rose-400 bg-rose-50 @enderror" required>{{ old('recommendation') }}</textarea>
             @error('recommendation') <p class="text-rose-600 text-xs mt-1"><i class="fas fa-exclamation-circle mr-1"></i>{{ $message }}</p> @enderror
         </div>
+
+        @include('dmo.audits._gps', ['formId' => 'beneficiaryAuditForm'])
+        @include('dmo.audits._draft', ['form' => 'home', 'key' => $audit->id, 'formId' => 'beneficiaryAuditForm',
+                                       'repeaters' => ['members' => '#btn-add-member']])
 
         {{-- Submit row --}}
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-6 mt-6 border-t border-slate-200">
@@ -408,6 +464,13 @@ function toast(type, title, message, duration) {
     };
     const timer = setTimeout(dismiss, duration);
     el.querySelector('.toast-close').addEventListener('click', () => { clearTimeout(timer); dismiss(); });
+}
+
+/* Reusable date-year sanity check — guards against typos like "0026" instead of "2026" */
+function isPlausibleYear(dateStr) {
+    if (!dateStr) return true;
+    const year = parseInt(dateStr.split('-')[0], 10);
+    return year >= 2015 && year <= new Date().getFullYear();
 }
 
 (function () {
@@ -476,6 +539,50 @@ function toast(type, title, message, duration) {
     document.querySelectorAll('input[name="availed_services"]').forEach(r => r.addEventListener('change', applyServicesVisibility));
     applyServicesVisibility(); // handle old() after validation error
 
+    /* ═══ Optional supporting documents ═══ */
+    const gpsPhotoInput = document.getElementById('gps_photo');
+    const gpsPhotoFilename = document.getElementById('gps_photo_filename');
+    const gpsLatInput = document.getElementById('gps_photo_latitude');
+    const gpsLngInput = document.getElementById('gps_photo_longitude');
+    const gpsStatus = document.getElementById('gps_status');
+
+    function setGpsStatus(state, text) {
+        gpsStatus.className = 'gps-status ' + state;
+        gpsStatus.innerHTML = `<i class="fas ${state === 'ok' ? 'fa-circle-check' : state === 'err' ? 'fa-triangle-exclamation' : 'fa-location-dot'}"></i> ${text}`;
+    }
+
+    gpsPhotoInput.addEventListener('change', function () {
+        const file = this.files && this.files[0];
+        gpsPhotoFilename.textContent = file ? file.name : 'Choose or take a photo…';
+
+        if (!file) return;
+
+        if (!navigator.geolocation) {
+            setGpsStatus('err', 'Location capture is not supported on this device.');
+            return;
+        }
+
+        setGpsStatus('pending', 'Capturing location…');
+        navigator.geolocation.getCurrentPosition(
+            function (pos) {
+                gpsLatInput.value = pos.coords.latitude;
+                gpsLngInput.value = pos.coords.longitude;
+                setGpsStatus('ok', `Location captured (${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)})`);
+            },
+            function () {
+                setGpsStatus('err', 'Could not capture location. You can still submit the photo without it.');
+            },
+            { enableHighAccuracy: true, timeout: 10000 }
+        );
+    });
+
+    const signedFormInput = document.getElementById('signed_audit_form');
+    const signedFormFilename = document.getElementById('signed_audit_form_filename');
+    signedFormInput.addEventListener('change', function () {
+        const file = this.files && this.files[0];
+        signedFormFilename.textContent = file ? file.name : 'Choose a file (image or PDF)…';
+    });
+
     /* ═══ Form validation ═══ */
     form.addEventListener('submit', function (e) {
         let blocked = false;
@@ -488,8 +595,6 @@ function toast(type, title, message, duration) {
             const el = form.querySelector(`[name="${n}"]`);
             if (el && !el.value.trim()) flag(el);
         });
-
-        
 
         if (!document.querySelector('input[name="availed_services"]:checked')) {
             flag(document.getElementById('availed-services-group'));
@@ -515,7 +620,14 @@ function toast(type, title, message, duration) {
 
             const adm = document.getElementById('admission_date').value;
             const dis = document.getElementById('discharge_date').value;
-            if (adm && dis && dis < adm) {
+
+            if (adm && !isPlausibleYear(adm)) {
+                flag(document.getElementById('admission_date'));
+                toast('error', 'Invalid Date', 'Please check the admission year — it looks incorrect.');
+            } else if (dis && !isPlausibleYear(dis)) {
+                flag(document.getElementById('discharge_date'));
+                toast('error', 'Invalid Date', 'Please check the discharge year — it looks incorrect.');
+            } else if (adm && dis && dis < adm) {
                 flag(document.getElementById('discharge_date'));
                 toast('error', 'Invalid Dates', 'Discharge date cannot be before the admission date.');
             }

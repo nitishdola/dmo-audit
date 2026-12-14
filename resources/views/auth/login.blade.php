@@ -10,7 +10,7 @@
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 
-    @vite('resources/css/app.css')
+    
 
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -126,6 +126,148 @@
         .footer-left  { font-size:11px; color:var(--text-muted); }
         .footer-right { display:flex; align-items:center; gap:6px; font-size:11px; color:var(--text-muted); }
         .footer-right .dot { width:5px; height:5px; background:var(--green-ok); border-radius:50%; }
+    
+
+        /* ── Responsive hardening: keeps desktop design unchanged ── */
+        body {
+            overflow-x: hidden;
+        }
+
+        .shell {
+            min-height: 100vh;
+            min-height: 100dvh;
+        }
+
+        .main,
+        .right-panel,
+        .left-panel {
+            min-width: 0;
+        }
+
+        .right-panel > * {
+            width: 100%;
+            max-width: 100%;
+        }
+
+        @media (max-width: 768px) {
+            html, body {
+                height: auto;
+                min-height: 100%;
+            }
+
+            .shell {
+                min-height: 100vh;
+                min-height: 100dvh;
+            }
+
+            .main {
+                display: flex;
+                flex: 1 0 auto;
+                width: 100%;
+            }
+
+            .right-panel {
+                width: 100%;
+                min-height: 0;
+            }
+
+            .topbar-brand {
+                min-width: 0;
+                flex: 1;
+            }
+
+            .topbar-brand > div:last-child {
+                min-width: 0;
+            }
+
+            .topbar-name {
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .topbar-badge {
+                flex-shrink: 0;
+                margin-left: 10px;
+                white-space: nowrap;
+            }
+
+            .field,
+            .input-wrap,
+            .input-wrap input,
+            .btn-primary {
+                max-width: 100%;
+            }
+
+            .input-wrap input {
+                font-size: 16px; /* prevents iOS Safari auto-zoom */
+            }
+
+            .footer {
+                width: 100%;
+            }
+
+            .footer-left {
+                line-height: 1.45;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .topbar {
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+
+            .topbar-icon {
+                width: 34px;
+                height: 34px;
+                flex-shrink: 0;
+            }
+
+            .topbar-badge {
+                padding: 3px 8px;
+                font-size: 9px;
+            }
+
+            .right-panel {
+                padding: 22px 16px 18px;
+            }
+
+            .field {
+                margin-bottom: 18px;
+            }
+
+            .footer {
+                padding: 10px 14px;
+                justify-content: center;
+                text-align: center;
+            }
+
+            .footer-left {
+                font-size: 10px;
+            }
+        }
+
+        @media (max-width: 350px) {
+            .topbar-name {
+                font-size: 12px;
+            }
+
+            .topbar-badge {
+                padding: 3px 7px;
+            }
+
+            .topbar-badge .pulse {
+                width: 5px;
+                height: 5px;
+            }
+
+            .right-panel {
+                padding-left: 14px;
+                padding-right: 14px;
+            }
+        }
+
     </style>
 </head>
 <body>

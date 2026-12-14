@@ -1,16 +1,4 @@
-@extends('admin.layout.layout')
-
-@section('page_title', 'Import PMJAY Data')
-
-@section('main_title')
-<div class="breadcrumb">
-    <a href="{{ route('admin.dashboard') }}">Dashboard</a>
-    <span class="breadcrumb-sep"><i class="fas fa-chevron-right"></i></span>
-    <a href="{{ route('admin.pmjay.index') }}">PMJAY Records</a>
-    <span class="breadcrumb-sep"><i class="fas fa-chevron-right"></i></span>
-    <span class="breadcrumb-current">Import Data</span>
-</div>
-@endsection
+@extends('admin.layout.app')
 
 @section('pageCss')
 <style>

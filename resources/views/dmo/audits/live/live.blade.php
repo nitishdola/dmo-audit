@@ -123,8 +123,7 @@
     .gps-ready     { background:#dcfce7; color:#166534; }
     .gps-error     { background:#fee2e2; color:#991b1b; }
 
-    /* ── Camera & photo ── */
-    #camera-preview { width:100%; max-width:480px; aspect-ratio:4/3; border-radius:.875rem; background:#0f172a; display:block; object-fit:cover; }
+    /* ── Upload & photo ── */
     #photo-preview-wrap { display:none; position:relative; border-radius:.875rem; overflow:hidden; border:2px solid #34d399; max-width:480px; }
     #photo-preview-wrap img { width:100%; display:block; }
     .wm-strip { position:absolute; bottom:0; left:0; right:0; background:rgba(0,0,0,.58); color:#fff; font-size:.68rem; padding:.4rem .65rem; display:flex; flex-direction:column; gap:.1rem; backdrop-filter:blur(2px); }
@@ -134,7 +133,7 @@
     .mandatory-badge { display:inline-flex; align-items:center; gap:.3rem; background:#fef3c7; color:#92400e; font-size:.65rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; padding:.25rem .6rem; border-radius:9999px; }
     .ai-badge        { display:inline-flex; align-items:center; gap:.3rem; background:#ede9fe; color:#5b21b6; font-size:.65rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; padding:.25rem .6rem; border-radius:9999px; }
 
-    /* ── Camera buttons ── */
+    /* ── Buttons ── */
     .cam-btn { display:inline-flex; align-items:center; gap:.5rem; padding:.7rem 1.4rem; border-radius:9999px; font-size:.8125rem; font-weight:600; cursor:pointer; transition:all .18s; border:none; outline:none; }
     .cam-btn-dark   { background:#0f172a; color:#fff; }
     .cam-btn-dark:hover   { background:#1e293b; }
@@ -424,7 +423,7 @@
 
     <form id="laForm"
           method="POST"
-          action="{{ route('dmo.audits.live-audit.store') }}"
+          action="{{ route('dmo.audits.live_audit.store') }}"
           enctype="multipart/form-data">
         @csrf
 
@@ -539,7 +538,7 @@
             <div class="flex items-center justify-between flex-wrap gap-2">
                 <div>
                     <span class="obs-label">On-bed patient photograph collected <span class="text-rose-500">*</span></span>
-                    <p class="text-xs text-slate-500 mt-0.5">AI will verify: hospital bed + patient visible. GPS &amp; timestamp will be stamped automatically.</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Upload a recent photo taken at the bedside. AI will verify: hospital bed + patient visible. The photo is checked server-side for a matching timestamp and location — old or unrelated photos will be rejected.</p>
                 </div>
                 <div class="flex gap-2 flex-wrap">
                     <span class="mandatory-badge"><i class="fas fa-exclamation-circle"></i> Mandatory</span>
@@ -552,17 +551,17 @@
                 <span id="gps-text">Acquiring GPS…</span>
             </div>
 
-            {{-- Live camera viewfinder --}}
+            {{-- Upload zone --}}
             <div id="viewfinder-wrap" style="display:none; flex-direction:column; gap:.75rem;">
                 <div id="upload-drop-zone"
                     style="border:2px dashed #a78bfa; border-radius:.875rem; padding:2rem; text-align:center; cursor:pointer; transition:border-color .2s,background .2s; background:#faf5ff; position:relative;">
-                    <input type="file" id="upload-file-input" accept="image/*"
+                    <input type="file" id="upload-file-input" accept="image/*" 
                         style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;" />
                     <div style="width:3rem;height:3rem;background:#ede9fe;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto .75rem;color:#7c3aed;font-size:1.1rem;">
                         <i class="fas fa-cloud-arrow-up"></i>
                     </div>
                     <p class="text-sm font-bold text-slate-700">Upload On-Bed Patient Photo</p>
-                    <p class="text-xs text-slate-500 mt-1">JPG, PNG, WEBP · max 10 MB · drag &amp; drop or click to browse</p>
+                    <p class="text-xs text-slate-500 mt-1">JPG, PNG, WEBP · max 10 MB · must be taken at this visit — older photos will be rejected after upload</p>
                 </div>
                 <button type="button" id="btn-close-cam" class="cam-btn cam-btn-danger" style="align-self:flex-start;">
                     <i class="fas fa-times"></i> Cancel
@@ -573,12 +572,10 @@
             <div id="photo-preview-wrap">
                 <img id="photo-preview-img" src="" alt="Captured photo">
                 <div class="wm-strip">
-                    <span id="wm-line1" style="color:#a78bfa;font-weight:700;"></span>
-                    <span id="wm-line2"></span>
-                    <span id="wm-line3"></span>
+                    <span id="wm-line3" style="font-size:.6rem;"></span>
                 </div>
             </div>
-            <img id="map-thumb" src="" alt="Location map">
+            <img id="map-thumb" class="hidden" style="display:none" src="" alt="Location map">
 
             <div class="flex gap-2 flex-wrap">
                 <button type="button" id="btn-open-cam" class="cam-btn cam-btn-dark">
@@ -592,7 +589,7 @@
             <p  id="photo-error"     class="text-rose-600 text-xs font-medium" style="display:none;"></p>
             <div id="ai-checking-msg" class="gps-pill gps-acquiring" style="display:none;">
                 <i class="fas fa-spinner fa-spin"></i>
-                <span>AI verifying hospital bed &amp; patient…</span>
+                <span>Verifying photo (AI + timestamp/location check)…</span>
             </div>
             <span id="ai-face-badge" class="gps-pill gps-ready" style="display:none; font-size:.75rem;"></span>
 
@@ -795,6 +792,13 @@
             <div><button type="button" id="btn-add-attach"><i class="fas fa-plus-circle"></i> Add attachment</button></div>
         </div>
 
+        {{-- ── Hospital authority ── --}}
+        <div class="section-badge"><span>Hospital Authority</span></div>
+        @include('dmo.audits._authority')
+
+        @include('dmo.audits._gps', ['formId' => 'laForm'])
+        @include('dmo.audits._draft', ['form' => 'live', 'key' => 'new', 'formId' => 'laForm'])
+
         {{-- ── Submit ── --}}
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-6 mt-6 border-t border-slate-200">
             <button type="submit"
@@ -894,7 +898,7 @@ function toggleCond(id, show) {
         );
     } else { setGps('error', 'Geolocation not supported'); }
 
-    /* ── Camera ── */
+    /* ── Upload panel ── */
     function openCamera() {
         viewfinderWrap.style.display = 'flex';
         btnOpenCam.style.display     = 'none';
@@ -941,39 +945,33 @@ function toggleCond(id, show) {
 
                 const now      = new Date();
                 const dtStr    = now.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
-                const coordStr = gpsLat.toFixed(6) + '° N,  ' + gpsLng.toFixed(6) + '° E';
-                const addrStr  = gpsAddr ? gpsAddr.split(',').slice(-4).join(',').trim() : 'Resolving address…';
-                const tag      = 'PMJAY Assam · DMO Live Audit';
-                const fs       = Math.max(14, Math.round(vh * 0.022));
-                const lh       = Math.round(fs * 1.5), pad = Math.round(vw * 0.018);
-                const lines    = [tag, coordStr, addrStr, dtStr];
-                const stripH   = lines.length * lh + pad * 2;
+                const fs       = Math.max(11, Math.round(vh * 0.014));
+                const pad      = Math.round(vw * 0.018);
+                const stripH   = fs + pad * 2;
 
-                ctx.fillStyle = 'rgba(0,0,0,0.62)'; ctx.fillRect(0, vh - stripH, vw, stripH);
+                ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(0, vh - stripH, vw, stripH);
                 ctx.font = '600 ' + fs + 'px "Segoe UI", Arial, sans-serif'; ctx.textBaseline = 'top';
-                lines.forEach((line, i) => {
-                    const y = vh - stripH + pad + i * lh;
-                    ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fillText(line, pad + 1, y + 1);
-                    ctx.fillStyle = i === 0 ? '#a78bfa' : '#fff'; ctx.fillText(line, pad, y);
-                });
+                ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fillText(dtStr, pad + 1, vh - stripH + pad + 1);
+                ctx.fillStyle = '#fff'; ctx.fillText(dtStr, pad, vh - stripH + pad);
                 const bw = Math.max(3, Math.round(vw * 0.004));
                 ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = bw;
                 ctx.strokeRect(bw / 2, bw / 2, vw - bw, vh - bw);
 
                 previewImg.src            = canvas.toDataURL('image/jpeg', 0.92);
                 previewWrap.style.display = 'block';
-                wmLine1.textContent = tag; wmLine2.textContent = coordStr; wmLine3.textContent = dtStr;
+                wmLine3.textContent = dtStr;
 
                 const mapUrl = 'https://maps.googleapis.com/maps/api/staticmap?center=' + gpsLat + ',' + gpsLng + '&zoom=15&size=480x160&maptype=roadmap&markers=color:red%7C' + gpsLat + ',' + gpsLng + '&key=' + GMAPS_KEY;
                 mapThumb.src = mapUrl; mapThumb.style.display = 'block';
                 fieldLat.value = gpsLat; fieldLng.value = gpsLng; fieldAddress.value = gpsAddr;
 
-                canvas.toBlob(blob => {
-                    const f2 = new File([blob], 'live_audit_' + Date.now() + '.jpg', { type: 'image/jpeg' });
-                    const dt = new DataTransfer(); dt.items.add(f2);
-                    fieldPhotoFile.files = dt.files;
-                    blobReady = true;
-                }, 'image/jpeg', 0.92);
+                /* IMPORTANT: submit the ORIGINAL uploaded file, not the watermarked canvas render.
+                   The server needs the original bytes to read EXIF DateTimeOriginal / GPS tags —
+                   re-encoding via canvas.toBlob() strips all EXIF metadata, which would defeat
+                   the staleness check entirely. The watermark above is a visual overlay only. */
+                const dt = new DataTransfer(); dt.items.add(file);
+                fieldPhotoFile.files = dt.files;
+                blobReady = true;
 
                 closeCamera();
                 photoTaken = false;
@@ -985,7 +983,11 @@ function toggleCond(id, show) {
                 fetch('{{ route("dmo.audits.validate.bed.photo") }}', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value },
-                    body: JSON.stringify({ image: canvas.toDataURL('image/jpeg', 0.92) })
+                    body: JSON.stringify({
+                        image: canvas.toDataURL('image/jpeg', 0.92), // for AI bed/patient detection only
+                        client_latitude: gpsLat,
+                        client_longitude: gpsLng
+                    })
                 })
                 .then(r => r.json())
                 .then(data => {
@@ -1002,6 +1004,9 @@ function toggleCond(id, show) {
                     fAiObjects.value = JSON.stringify(data.ai_objects ?? []);
                     fAiMessage.value = data.message ?? '';
 
+                    // NOTE: data.valid here only reflects the AI bed/patient/card check.
+                    // The authoritative staleness/EXIF check happens server-side on submit
+                    // (see dmo.audits.live_audit.store) since it must read the original file.
                     if (data.valid) {
                         photoTaken = true; submitBtn.disabled = false;
                         previewImg.classList.remove('invalid-photo'); previewImg.classList.add('valid-photo');
@@ -1042,14 +1047,11 @@ function toggleCond(id, show) {
         };
         reader.readAsDataURL(file);
     }
-    
-
-
 
     /* ── Retake ── */
     btnRetake.addEventListener('click', function () {
         photoTaken = false;
-    blobReady  = false;
+        blobReady  = false;
         previewWrap.style.display = 'none';
         mapThumb.style.display    = 'none';
         btnRetake.style.display   = 'none';
@@ -1117,7 +1119,7 @@ function toggleCond(id, show) {
             photoError.innerHTML     = '<i class="fas fa-exclamation-triangle mr-1"></i> An AI-verified on-bed patient photograph is required before submitting.';
             photoError.style.display = 'block';
             document.getElementById('camera-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
-            toast('error', 'Photo Required', 'Please capture and pass AI verification before submitting.');
+            toast('error', 'Photo Required', 'Please upload and pass verification before submitting.');
             e.preventDefault();
         }
     });

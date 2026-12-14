@@ -208,6 +208,213 @@
             .right-panel { padding: 16px 16px 12px; }
             .form-title { font-size: 17px; }
         }
+    
+
+        /* ── Responsive hardening: keeps desktop design unchanged ── */
+        body {
+            overflow-x: hidden;
+        }
+
+        .shell {
+            min-height: 100vh;
+            min-height: 100dvh;
+        }
+
+        .main,
+        .right-panel,
+        .left-panel {
+            min-width: 0;
+        }
+
+        .right-panel > * {
+            width: 100%;
+            max-width: 100%;
+        }
+
+        @media (max-width: 768px) {
+            html, body {
+                height: auto;
+                min-height: 100%;
+            }
+
+            .shell {
+                min-height: 100vh;
+                min-height: 100dvh;
+            }
+
+            .main {
+                display: flex;
+                flex: 1 0 auto;
+                width: 100%;
+            }
+
+            .right-panel {
+                width: 100%;
+                min-height: 0;
+            }
+
+            .topbar-brand {
+                min-width: 0;
+                flex: 1;
+            }
+
+            .topbar-brand > div:last-child {
+                min-width: 0;
+            }
+
+            .topbar-name {
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .topbar-badge {
+                flex-shrink: 0;
+                margin-left: 10px;
+                white-space: nowrap;
+            }
+
+            .mobile-context {
+                width: 100%;
+                overflow: hidden;
+            }
+
+            .mobile-context-inner {
+                min-width: 0;
+                gap: 10px;
+            }
+
+            .mobile-step-badge {
+                min-width: 0;
+                flex: 1;
+            }
+
+            .mobile-step-label {
+                white-space: nowrap;
+            }
+
+            .mobile-num {
+                flex-shrink: 0;
+                white-space: nowrap;
+            }
+
+            .mobile-pill {
+                max-width: 100%;
+                flex-wrap: wrap;
+            }
+
+            .otp-input,
+            .btn-primary {
+                max-width: 100%;
+            }
+
+            .otp-input {
+                font-size: 16px; /* prevents iOS Safari auto-zoom */
+            }
+
+            .resend-row {
+                gap: 12px;
+            }
+
+            #resendBtn {
+                flex-shrink: 0;
+            }
+
+            .footer {
+                width: 100%;
+            }
+
+            .footer-left {
+                line-height: 1.45;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .topbar {
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+
+            .topbar-icon {
+                width: 34px;
+                height: 34px;
+                flex-shrink: 0;
+            }
+
+            .topbar-badge {
+                padding: 3px 8px;
+                font-size: 9px;
+            }
+
+            .mobile-context {
+                padding: 12px 16px;
+            }
+
+            .mobile-step-line {
+                width: 14px;
+            }
+
+            .mobile-step-label {
+                margin-left: 6px !important;
+            }
+
+            .right-panel {
+                padding: 18px 16px 16px;
+            }
+
+            .mobile-pill {
+                margin-bottom: 12px;
+            }
+
+            .footer {
+                padding: 10px 14px;
+                justify-content: center;
+                text-align: center;
+            }
+
+            .footer-left {
+                font-size: 10px;
+            }
+        }
+
+        @media (max-width: 390px) {
+            .mobile-num {
+                display: none;
+            }
+
+            .mobile-step-label {
+                font-size: 11px;
+            }
+
+            .mobile-step-line {
+                width: 12px;
+            }
+
+            .resend-row {
+                align-items: flex-start;
+            }
+        }
+
+        @media (max-width: 350px) {
+            .topbar-name {
+                font-size: 12px;
+            }
+
+            .topbar-badge {
+                padding: 3px 7px;
+            }
+
+            .mobile-context {
+                padding-left: 14px;
+                padding-right: 14px;
+            }
+
+            .right-panel {
+                padding-left: 14px;
+                padding-right: 14px;
+            }
+        }
+
     </style>
 </head>
 <body>

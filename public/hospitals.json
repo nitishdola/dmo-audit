@@ -1,0 +1,1146 @@
+[
+  {
+    "Hospital_ID": "HOSP18G106814",
+    "distric_id": 1
+  },
+  {
+    "Hospital_ID": "HOSP18G67080",
+    "distric_id": 2
+  },
+  {
+    "Hospital_ID": "HOSP18P69953",
+    "distric_id": 3
+  },
+  {
+    "Hospital_ID": "HOSP18P69922",
+    "distric_id": 3
+  },
+  {
+    "Hospital_ID": "HOSP18G36470",
+    "distric_id": 3
+  },
+  {
+    "Hospital_ID": "HOSP18G67075",
+    "distric_id": 3
+  },
+  {
+    "Hospital_ID": "HOSP18G106769",
+    "distric_id": 3
+  },
+  {
+    "Hospital_ID": "HOSP18G106778",
+    "distric_id": 3
+  },
+  {
+    "Hospital_ID": "HOSP18G106791",
+    "distric_id": 3
+  },
+  {
+    "Hospital_ID": "HOSP18G106825",
+    "distric_id": 3
+  },
+  {
+    "Hospital_ID": "HOSP18G106826",
+    "distric_id": 3
+  },
+  {
+    "Hospital_ID": "HOSP18G106838",
+    "distric_id": 3
+  },
+  {
+    "Hospital_ID": "HOSP18P130646",
+    "distric_id": 3
+  },
+  {
+    "Hospital_ID": "HOSP18P162156",
+    "distric_id": 3
+  },
+  {
+    "Hospital_ID": "HOSP18P112379",
+    "distric_id": 3
+  },
+  {
+    "Hospital_ID": "HOSP18G106727",
+    "distric_id": 4
+  },
+  {
+    "Hospital_ID": "HOSP18G106739",
+    "distric_id": 4
+  },
+  {
+    "Hospital_ID": "HOSP18G60656",
+    "distric_id": 5
+  },
+  {
+    "Hospital_ID": "HOSP18P69944",
+    "distric_id": 5
+  },
+  {
+    "Hospital_ID": "HOSP18G106763",
+    "distric_id": 5
+  },
+  {
+    "Hospital_ID": "HOSP18G106775",
+    "distric_id": 5
+  },
+  {
+    "Hospital_ID": "HOSP18G106799",
+    "distric_id": 5
+  },
+  {
+    "Hospital_ID": "HOSP18G106802",
+    "distric_id": 5
+  },
+  {
+    "Hospital_ID": "HOSP18P137749",
+    "distric_id": 5
+  },
+  {
+    "Hospital_ID": "HOSP18G36469",
+    "distric_id": 6
+  },
+  {
+    "Hospital_ID": "HOSP18G60653",
+    "distric_id": 6
+  },
+  {
+    "Hospital_ID": "HOSP18P66459",
+    "distric_id": 6
+  },
+  {
+    "Hospital_ID": "HOSP18G106835",
+    "distric_id": 6
+  },
+  {
+    "Hospital_ID": "HOSP18G106793",
+    "distric_id": 6
+  },
+  {
+    "Hospital_ID": "HOSP18G106772",
+    "distric_id": 6
+  },
+  {
+    "Hospital_ID": "HOSP18G106808",
+    "distric_id": 6
+  },
+  {
+    "Hospital_ID": "HOSP18G106816",
+    "distric_id": 6
+  },
+  {
+    "Hospital_ID": "HOSP18G106824",
+    "distric_id": 6
+  },
+  {
+    "Hospital_ID": "HOSP18G106841",
+    "distric_id": 6
+  },
+  {
+    "Hospital_ID": "HOSP18G106774",
+    "distric_id": 6
+  },
+  {
+    "Hospital_ID": "HOSP18G106768",
+    "distric_id": 6
+  },
+  {
+    "Hospital_ID": "HOSP18G106782",
+    "distric_id": 6
+  },
+  {
+    "Hospital_ID": "HOSP18P162524",
+    "distric_id": 6
+  },
+  {
+    "Hospital_ID": "HOSP18P200751",
+    "distric_id": 6
+  },
+  {
+    "Hospital_ID": "HOSP18G26179880",
+    "distric_id": 6
+  },
+  {
+    "Hospital_ID": "HOSP18G26156719",
+    "distric_id": 6
+  },
+  {
+    "Hospital_ID": "HOSP18P69913",
+    "distric_id": 7
+  },
+  {
+    "Hospital_ID": "HOSP18G106761",
+    "distric_id": 7
+  },
+  {
+    "Hospital_ID": "HOSP18G67081",
+    "distric_id": 8
+  },
+  {
+    "Hospital_ID": "HOSP18G106770",
+    "distric_id": 8
+  },
+  {
+    "Hospital_ID": "HOSP18G67072",
+    "distric_id": 9
+  },
+  {
+    "Hospital_ID": "HOSP18G106744",
+    "distric_id": 9
+  },
+  {
+    "Hospital_ID": "HOSP18P143320",
+    "distric_id": 9
+  },
+  {
+    "Hospital_ID": "HOSP18P144363",
+    "distric_id": 9
+  },
+  {
+    "Hospital_ID": "HOSP18P155566",
+    "distric_id": 9
+  },
+  {
+    "Hospital_ID": "HOSP18G60648",
+    "distric_id": 10
+  },
+  {
+    "Hospital_ID": "HOSP18G106759",
+    "distric_id": 10
+  },
+  {
+    "Hospital_ID": "HOSP18G106779",
+    "distric_id": 10
+  },
+  {
+    "Hospital_ID": "HOSP18G106786",
+    "distric_id": 10
+  },
+  {
+    "Hospital_ID": "HOSP18G106792",
+    "distric_id": 10
+  },
+  {
+    "Hospital_ID": "HOSP18G67084",
+    "distric_id": 11
+  },
+  {
+    "Hospital_ID": "HOSP18G106777",
+    "distric_id": 11
+  },
+  {
+    "Hospital_ID": "HOSP18G106805",
+    "distric_id": 11
+  },
+  {
+    "Hospital_ID": "HOSP18G106813",
+    "distric_id": 11
+  },
+  {
+    "Hospital_ID": "HOSP18G106831",
+    "distric_id": 11
+  },
+  {
+    "Hospital_ID": "HOSP18G106725",
+    "distric_id": 11
+  },
+  {
+    "Hospital_ID": "HOSP18G106784",
+    "distric_id": 11
+  },
+  {
+    "Hospital_ID": "HOSP18G106787",
+    "distric_id": 11
+  },
+  {
+    "Hospital_ID": "HOSP18P148010",
+    "distric_id": 11
+  },
+  {
+    "Hospital_ID": "HOSP18P152781",
+    "distric_id": 11
+  },
+  {
+    "Hospital_ID": "HOSP18G166086",
+    "distric_id": 11
+  },
+  {
+    "Hospital_ID": "HOSP18G36468",
+    "distric_id": 12
+  },
+  {
+    "Hospital_ID": "HOSP18P66463",
+    "distric_id": 12
+  },
+  {
+    "Hospital_ID": "HOSP18P66456",
+    "distric_id": 12
+  },
+  {
+    "Hospital_ID": "HOSP18P67482",
+    "distric_id": 12
+  },
+  {
+    "Hospital_ID": "HOSP18P69932",
+    "distric_id": 12
+  },
+  {
+    "Hospital_ID": "HOSP18P69937",
+    "distric_id": 12
+  },
+  {
+    "Hospital_ID": "HOSP18G91500",
+    "distric_id": 12
+  },
+  {
+    "Hospital_ID": "HOSP18G106752",
+    "distric_id": 12
+  },
+  {
+    "Hospital_ID": "HOSP18G106754",
+    "distric_id": 12
+  },
+  {
+    "Hospital_ID": "HOSP18G106810",
+    "distric_id": 12
+  },
+  {
+    "Hospital_ID": "HOSP18G106837",
+    "distric_id": 12
+  },
+  {
+    "Hospital_ID": "HOSP98G114089",
+    "distric_id": 12
+  },
+  {
+    "Hospital_ID": "HOSP18P122169",
+    "distric_id": 12
+  },
+  {
+    "Hospital_ID": "HOSP18P121172",
+    "distric_id": 12
+  },
+  {
+    "Hospital_ID": "HOSP18P130984",
+    "distric_id": 12
+  },
+  {
+    "Hospital_ID": "HOSP18P134490",
+    "distric_id": 12
+  },
+  {
+    "Hospital_ID": "HOSP18P143845",
+    "distric_id": 12
+  },
+  {
+    "Hospital_ID": "HOSP18P115795",
+    "distric_id": 12
+  },
+  {
+    "Hospital_ID": "HOSP18P151612",
+    "distric_id": 12
+  },
+  {
+    "Hospital_ID": "HOSP18P68069",
+    "distric_id": 12
+  },
+  {
+    "Hospital_ID": "HOSP18G60654",
+    "distric_id": 13
+  },
+  {
+    "Hospital_ID": "HOSP18P69920",
+    "distric_id": 13
+  },
+  {
+    "Hospital_ID": "HOSP18G67074",
+    "distric_id": 14
+  },
+  {
+    "Hospital_ID": "HOSP18P68079",
+    "distric_id": 14
+  },
+  {
+    "Hospital_ID": "HOSP18P69950",
+    "distric_id": 14
+  },
+  {
+    "Hospital_ID": "HOSP18P69964",
+    "distric_id": 14
+  },
+  {
+    "Hospital_ID": "HOSP18G106795",
+    "distric_id": 14
+  },
+  {
+    "Hospital_ID": "HOSP18G106797",
+    "distric_id": 14
+  },
+  {
+    "Hospital_ID": "HOSP18G106803",
+    "distric_id": 14
+  },
+  {
+    "Hospital_ID": "HOSP18G106818",
+    "distric_id": 14
+  },
+  {
+    "Hospital_ID": "HOSP18G106766",
+    "distric_id": 14
+  },
+  {
+    "Hospital_ID": "HOSP18G106738",
+    "distric_id": 14
+  },
+  {
+    "Hospital_ID": "HOSP18P194132",
+    "distric_id": 14
+  },
+  {
+    "Hospital_ID": "HOSP18G60652",
+    "distric_id": 15
+  },
+  {
+    "Hospital_ID": "HOSP18P69930",
+    "distric_id": 15
+  },
+  {
+    "Hospital_ID": "HOSP18G106819",
+    "distric_id": 15
+  },
+  {
+    "Hospital_ID": "HOSP18G106731",
+    "distric_id": 15
+  },
+  {
+    "Hospital_ID": "HOSP18G106804",
+    "distric_id": 15
+  },
+  {
+    "Hospital_ID": "HOSP18G106817",
+    "distric_id": 15
+  },
+  {
+    "Hospital_ID": "HOSP18P141675",
+    "distric_id": 15
+  },
+  {
+    "Hospital_ID": "HOSP18P151060",
+    "distric_id": 15
+  },
+  {
+    "Hospital_ID": "HOSP18P163696",
+    "distric_id": 15
+  },
+  {
+    "Hospital_ID": "HOSP18G67082",
+    "distric_id": 16
+  },
+  {
+    "Hospital_ID": "HOSP18G106765",
+    "distric_id": 16
+  },
+  {
+    "Hospital_ID": "HOSP18G106794",
+    "distric_id": 16
+  },
+  {
+    "Hospital_ID": "HOSP18G106798",
+    "distric_id": 16
+  },
+  {
+    "Hospital_ID": "HOSP18P69934",
+    "distric_id": 17
+  },
+  {
+    "Hospital_ID": "HOSP18G91499",
+    "distric_id": 17
+  },
+  {
+    "Hospital_ID": "HOSP18G106756",
+    "distric_id": 17
+  },
+  {
+    "Hospital_ID": "HOSP18G106789",
+    "distric_id": 17
+  },
+  {
+    "Hospital_ID": "HOSP18G106749",
+    "distric_id": 17
+  },
+  {
+    "Hospital_ID": "HOSP18G106750",
+    "distric_id": 17
+  },
+  {
+    "Hospital_ID": "HOSP18G106734",
+    "distric_id": 17
+  },
+  {
+    "Hospital_ID": "HOSP18P159440",
+    "distric_id": 17
+  },
+  {
+    "Hospital_ID": "HOSP18G169279",
+    "distric_id": 17
+  },
+  {
+    "Hospital_ID": "HOSP18P88588",
+    "distric_id": 17
+  },
+  {
+    "Hospital_ID": "HOSP18G26216029",
+    "distric_id": 17
+  },
+  {
+    "Hospital_ID": "HOSP18G36472",
+    "distric_id": 18
+  },
+  {
+    "Hospital_ID": "HOSP18G106762",
+    "distric_id": 18
+  },
+  {
+    "Hospital_ID": "HOSP18G106809",
+    "distric_id": 18
+  },
+  {
+    "Hospital_ID": "HOSP18P143314",
+    "distric_id": 18
+  },
+  {
+    "Hospital_ID": "HOSP18P66452",
+    "distric_id": 19
+  },
+  {
+    "Hospital_ID": "HOSP18G67073",
+    "distric_id": 19
+  },
+  {
+    "Hospital_ID": "HOSP18P67478",
+    "distric_id": 19
+  },
+  {
+    "Hospital_ID": "HOSP18P69958",
+    "distric_id": 19
+  },
+  {
+    "Hospital_ID": "HOSP18P88598",
+    "distric_id": 19
+  },
+  {
+    "Hospital_ID": "HOSP18G106788",
+    "distric_id": 19
+  },
+  {
+    "Hospital_ID": "HOSP18G106757",
+    "distric_id": 19
+  },
+  {
+    "Hospital_ID": "HOSP18G106815",
+    "distric_id": 19
+  },
+  {
+    "Hospital_ID": "HOSP18G106728",
+    "distric_id": 19
+  },
+  {
+    "Hospital_ID": "HOSP18G106740",
+    "distric_id": 19
+  },
+  {
+    "Hospital_ID": "HOSP18P157334",
+    "distric_id": 19
+  },
+  {
+    "Hospital_ID": "HOSP18G160023",
+    "distric_id": 19
+  },
+  {
+    "Hospital_ID": "HOSP18G166491",
+    "distric_id": 19
+  },
+  {
+    "Hospital_ID": "HOSP18P142801",
+    "distric_id": 19
+  },
+  {
+    "Hospital_ID": "HOSP18P171123",
+    "distric_id": 19
+  },
+  {
+    "Hospital_ID": "HOSP18G200858",
+    "distric_id": 19
+  },
+  {
+    "Hospital_ID": "HOSP18G36467",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18G36474",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18P66460",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18P66455",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18P66467",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18P66449",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18P66451",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18P66469",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18P66468",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18P66453",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18P66462",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18P66454",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18P66450",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18P66448",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18G67083",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18P67484",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18P67481",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18P67479",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18P68063",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18P68064",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18P68072",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18P69961",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18P69935",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18P69963",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18P69916",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18P69928",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18G91245",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18P101620",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18G106800",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18P122959",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18P127901",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18P136151",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18P142761",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18G143620",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18P168455",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18P172089",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18G186393",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18P197808",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP98G112053",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18G207207",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18P25214668",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP98G112355",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18G26186408",
+    "distric_id": 20
+  },
+  {
+    "Hospital_ID": "HOSP18P68078",
+    "distric_id": 21
+  },
+  {
+    "Hospital_ID": "HOSP18G106767",
+    "distric_id": 21
+  },
+  {
+    "Hospital_ID": "HOSP18G106773",
+    "distric_id": 21
+  },
+  {
+    "Hospital_ID": "HOSP18G106783",
+    "distric_id": 21
+  },
+  {
+    "Hospital_ID": "HOSP18G106790",
+    "distric_id": 21
+  },
+  {
+    "Hospital_ID": "HOSP18G119810",
+    "distric_id": 21
+  },
+  {
+    "Hospital_ID": "HOSP18P130997",
+    "distric_id": 21
+  },
+  {
+    "Hospital_ID": "HOSP18P148175",
+    "distric_id": 21
+  },
+  {
+    "Hospital_ID": "HOSP18G26288053",
+    "distric_id": 21
+  },
+  {
+    "Hospital_ID": "HOSP18G67079",
+    "distric_id": 23
+  },
+  {
+    "Hospital_ID": "HOSP18G106758",
+    "distric_id": 23
+  },
+  {
+    "Hospital_ID": "HOSP18G106737",
+    "distric_id": 23
+  },
+  {
+    "Hospital_ID": "HOSP18P143334",
+    "distric_id": 23
+  },
+  {
+    "Hospital_ID": "HOSP18G168079",
+    "distric_id": 23
+  },
+  {
+    "Hospital_ID": "HOSP18G67078",
+    "distric_id": 24
+  },
+  {
+    "Hospital_ID": "HOSP18G106748",
+    "distric_id": 24
+  },
+  {
+    "Hospital_ID": "HOSP18G106729",
+    "distric_id": 24
+  },
+  {
+    "Hospital_ID": "HOSP18G106755",
+    "distric_id": 24
+  },
+  {
+    "Hospital_ID": "HOSP18G106726",
+    "distric_id": 24
+  },
+  {
+    "Hospital_ID": "HOSP18G106732",
+    "distric_id": 24
+  },
+  {
+    "Hospital_ID": "HOSP18P143321",
+    "distric_id": 24
+  },
+  {
+    "Hospital_ID": "HOSP18P146402",
+    "distric_id": 24
+  },
+  {
+    "Hospital_ID": "HOSP18G93397",
+    "distric_id": 25
+  },
+  {
+    "Hospital_ID": "HOSP18G60646",
+    "distric_id": 26
+  },
+  {
+    "Hospital_ID": "HOSP18G106771",
+    "distric_id": 26
+  },
+  {
+    "Hospital_ID": "HOSP18G106807",
+    "distric_id": 26
+  },
+  {
+    "Hospital_ID": "HOSP18G106806",
+    "distric_id": 26
+  },
+  {
+    "Hospital_ID": "HOSP18G106796",
+    "distric_id": 26
+  },
+  {
+    "Hospital_ID": "HOSP18G67071",
+    "distric_id": 27
+  },
+  {
+    "Hospital_ID": "HOSP18P69943",
+    "distric_id": 27
+  },
+  {
+    "Hospital_ID": "HOSP18P69948",
+    "distric_id": 27
+  },
+  {
+    "Hospital_ID": "HOSP18P69949",
+    "distric_id": 27
+  },
+  {
+    "Hospital_ID": "HOSP18P69946",
+    "distric_id": 27
+  },
+  {
+    "Hospital_ID": "HOSP18P69933",
+    "distric_id": 27
+  },
+  {
+    "Hospital_ID": "HOSP18P88600",
+    "distric_id": 27
+  },
+  {
+    "Hospital_ID": "HOSP18G106781",
+    "distric_id": 27
+  },
+  {
+    "Hospital_ID": "HOSP18G106741",
+    "distric_id": 27
+  },
+  {
+    "Hospital_ID": "HOSP18G106836",
+    "distric_id": 27
+  },
+  {
+    "Hospital_ID": "HOSP18G106820",
+    "distric_id": 27
+  },
+  {
+    "Hospital_ID": "HOSP18G106743",
+    "distric_id": 27
+  },
+  {
+    "Hospital_ID": "HOSP18G106760",
+    "distric_id": 27
+  },
+  {
+    "Hospital_ID": "HOSP18G106829",
+    "distric_id": 27
+  },
+  {
+    "Hospital_ID": "HOSP18G106833",
+    "distric_id": 27
+  },
+  {
+    "Hospital_ID": "HOSP18G106840",
+    "distric_id": 27
+  },
+  {
+    "Hospital_ID": "HOSP18G106742",
+    "distric_id": 27
+  },
+  {
+    "Hospital_ID": "HOSP18G106834",
+    "distric_id": 27
+  },
+  {
+    "Hospital_ID": "HOSP18G116400",
+    "distric_id": 27
+  },
+  {
+    "Hospital_ID": "HOSP18P144496",
+    "distric_id": 27
+  },
+  {
+    "Hospital_ID": "HOSP18P150611",
+    "distric_id": 27
+  },
+  {
+    "Hospital_ID": "HOSP18P159442",
+    "distric_id": 27
+  },
+  {
+    "Hospital_ID": "HOSP18P163156",
+    "distric_id": 27
+  },
+  {
+    "Hospital_ID": "HOSP18P198093",
+    "distric_id": 27
+  },
+  {
+    "Hospital_ID": "HOSP18G67077",
+    "distric_id": 28
+  },
+  {
+    "Hospital_ID": "HOSP18G106753",
+    "distric_id": 28
+  },
+  {
+    "Hospital_ID": "HOSP18P144885",
+    "distric_id": 28
+  },
+  {
+    "Hospital_ID": "HOSP18P150820",
+    "distric_id": 28
+  },
+  {
+    "Hospital_ID": "HOSP18G60655",
+    "distric_id": 29
+  },
+  {
+    "Hospital_ID": "HOSP18P101078",
+    "distric_id": 29
+  },
+  {
+    "Hospital_ID": "HOSP18G106746",
+    "distric_id": 29
+  },
+  {
+    "Hospital_ID": "HOSP18G106730",
+    "distric_id": 29
+  },
+  {
+    "Hospital_ID": "HOSP18G36471",
+    "distric_id": 30
+  },
+  {
+    "Hospital_ID": "HOSP18G60651",
+    "distric_id": 30
+  },
+  {
+    "Hospital_ID": "HOSP18P66461",
+    "distric_id": 30
+  },
+  {
+    "Hospital_ID": "HOSP18P69962",
+    "distric_id": 30
+  },
+  {
+    "Hospital_ID": "HOSP18G106780",
+    "distric_id": 30
+  },
+  {
+    "Hospital_ID": "HOSP18G106823",
+    "distric_id": 30
+  },
+  {
+    "Hospital_ID": "HOSP18G106842",
+    "distric_id": 30
+  },
+  {
+    "Hospital_ID": "HOSP18P130782",
+    "distric_id": 30
+  },
+  {
+    "Hospital_ID": "HOSP18G134353",
+    "distric_id": 30
+  },
+  {
+    "Hospital_ID": "HOSP18P195178",
+    "distric_id": 30
+  },
+  {
+    "Hospital_ID": "HOSP18P170858",
+    "distric_id": 30
+  },
+  {
+    "Hospital_ID": "HOSP18G106785",
+    "distric_id": 31
+  },
+  {
+    "Hospital_ID": "HOSP18G106801",
+    "distric_id": 31
+  },
+  {
+    "Hospital_ID": "HOSP18G106832",
+    "distric_id": 31
+  },
+  {
+    "Hospital_ID": "HOSP18G67076",
+    "distric_id": 22
+  },
+  {
+    "Hospital_ID": "HOSP18G106830",
+    "distric_id": 22
+  },
+  {
+    "Hospital_ID": "HOSP18G106827",
+    "distric_id": 22
+  },
+  {
+    "Hospital_ID": "HOSP18G106839",
+    "distric_id": 22
+  },
+  {
+    "Hospital_ID": "HOSP18G106828",
+    "distric_id": 22
+  },
+  {
+    "Hospital_ID": "HOSP18G116412",
+    "distric_id": 22
+  },
+  {
+    "Hospital_ID": "HOSP18G116409",
+    "distric_id": 22
+  },
+  {
+    "Hospital_ID": "HOSP18G116411",
+    "distric_id": 22
+  },
+  {
+    "Hospital_ID": "HOSP18G116410",
+    "distric_id": 22
+  },
+  {
+    "Hospital_ID": "HOSP18G106747",
+    "distric_id": 32
+  },
+  {
+    "Hospital_ID": "HOSP18G106812",
+    "distric_id": 32
+  },
+  {
+    "Hospital_ID": "HOSP18G60649",
+    "distric_id": 33
+  },
+  {
+    "Hospital_ID": "HOSP18P69921",
+    "distric_id": 33
+  },
+  {
+    "Hospital_ID": "HOSP18G106751",
+    "distric_id": 33
+  },
+  {
+    "Hospital_ID": "HOSP18G106733",
+    "distric_id": 33
+  },
+  {
+    "Hospital_ID": "HOSP18G106736",
+    "distric_id": 33
+  },
+  {
+    "Hospital_ID": "HOSP18G166005",
+    "distric_id": 33
+  },
+  {
+    "Hospital_ID": "HOSP18G187007",
+    "distric_id": 33
+  },
+  {
+    "Hospital_ID": "HOSP18G60647",
+    "distric_id": 34
+  },
+  {
+    "Hospital_ID": "HOSP18G106811",
+    "distric_id": 34
+  },
+  {
+    "Hospital_ID": "HOSP18G106821",
+    "distric_id": 34
+  },
+  {
+    "Hospital_ID": "HOSP18G106822",
+    "distric_id": 34
+  },
+  {
+    "Hospital_ID": "HOSP18G106745",
+    "distric_id": 35
+  },
+  {
+    "Hospital_ID": "HOSP18G106735",
+    "distric_id": 35
+  },
+  {
+    "Hospital_ID": "HOSP18G164484",
+    "distric_id": 35
+  },
+  {
+    "Hospital_ID": "HOSP18G106784",
+    "distric_id": 35
+  }
+]

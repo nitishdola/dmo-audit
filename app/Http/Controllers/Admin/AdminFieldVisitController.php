@@ -33,6 +33,22 @@ class AdminFieldVisitController extends Controller
                 ->orWhere('member_id',  'like', $term)
             );
         }
+        // Filters used by the MIS (on the submitted field visit itself)
+        if ($request->filled('submitted_by')) {
+            $query->whereHas('fieldVisit', fn ($f) => $f->where('submitted_by', $request->integer('submitted_by')));
+        }
+        if ($request->filled('from')) {
+            $query->whereHas('fieldVisit', fn ($f) => $f->where('created_at', '>=', \Illuminate\Support\Carbon::parse($request->from)->startOfDay()));
+        }
+        if ($request->filled('to')) {
+            $query->whereHas('fieldVisit', fn ($f) => $f->where('created_at', '<=', \Illuminate\Support\Carbon::parse($request->to)->endOfDay()));
+        }
+        if ($request->filled('hospital_id')) {
+            $query->whereHas('treatment', fn ($t) => $t->where('hospital_id', $request->integer('hospital_id')));
+        }
+        if ($request->filled('finding')) {
+            $query->whereHas('fieldVisit', fn ($f) => \App\Services\MisService::applyFinding($f, 'field', $request->finding));
+        }
         if ($request->filled('date_from')) {
             $query->whereDate('pmjay_audits.created_at', '>=', $request->date_from);
         }

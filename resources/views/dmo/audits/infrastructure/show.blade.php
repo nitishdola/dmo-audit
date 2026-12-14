@@ -1,7 +1,8 @@
 @extends('dmo.layout.layout')
 
 @section('main_title')
-<div class="flex items-center gap-2 text-sm text-slate-400 mb-5">
+<div class="flex flex-wrap items-center gap-2 text-sm text-slate-400 mb-5">
+    <div class="no-print flex items-center gap-2">
     <a href="{{ route('dmo.dashboard') }}" class="hover:text-emerald-600 transition-colors">
         <i class="fas fa-arrow-left mr-1 text-xs"></i> Dashboard
     </a>
@@ -9,6 +10,8 @@
     <a href="{{ route('dmo.audits.infra-audit.index') }}" class="hover:text-emerald-600 transition-colors">Infrastructure Audits</a>
     <span class="text-slate-300">/</span>
     <span class="text-slate-600 font-medium">{{ $infraAudit->hospital_name }}</span>
+    </div>
+    <div class="ml-auto">@include('admin._print-button', ['filename' => 'Infrastructure-Audit-' . $infraAudit->id])</div>
 </div>
 <div class="flex items-start justify-between flex-wrap gap-3 mb-7">
     <div>
@@ -378,4 +381,7 @@ toast('error', 'Error', '{{ session("error") }}');
 @endif
 </script>
 
+
+{{-- Location at submission + hospital authority --}}
+@include('partials.audit-extras', ['a' => $infraAudit, 'authority' => true])
 @endsection

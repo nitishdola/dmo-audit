@@ -46,13 +46,15 @@ return [
 
     'anthropic' => [
         'api_key' => env('ANTHROPIC_API_KEY'),
+        // Model for dashboard audit summaries (text only). Override in .env if needed.
+        'summary_model' => env('ANTHROPIC_SUMMARY_MODEL', 'claude-haiku-4-5'),
     ],
 
     'twilio' => [
-        'sid'            => env('TWILIO_ACCOUNT_SID'),
-        'token'          => env('TWILIO_AUTH_TOKEN'),
-        'whatsapp_from'  => env('TWILIO_WHATSAPP_FROM'),
-        'template_sid'   => env('TWILIO_TEMPLATE_SID', 'HXf12902361b6d55bc0746b2f5274ae3c9'),
+        'sid' => env('TWILIO_SID'),
+        'token' => env('TWILIO_AUTH_TOKEN'),
+        'whatsapp_from' => env('TWILIO_WHATSAPP_FROM'),
+        'template_sid' => env('TWILIO_OTP_TEMPLATE_SID'),
     ],
 
 ];

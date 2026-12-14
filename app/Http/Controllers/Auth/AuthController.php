@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\OtpService;
 use Illuminate\Support\Facades\Auth;
 use App\Enums\UserRole;
+
 class AuthController extends Controller
 {
     public function __construct(private OtpService $otpService) {}
@@ -25,7 +26,8 @@ class AuthController extends Controller
 
         return redirect()
             ->route('auth.verify.form', ['mobile' => $user->mobile])
-            ->with('success', "OTP sent (Testing: $otp)");
+            ->with('success', 'OTP sent to your WhatsApp number.');
+
     }
 
     public function showVerifyForm()
@@ -36,6 +38,12 @@ class AuthController extends Controller
     public function verifyOtp(VerifyOtpRequest $request)
     {
         $user = User::where('mobile', $request->mobile)->firstOrFail();
+
+        if (! $user->isActive()) {
+            return back()->withErrors([
+                'mobile' => 'This account has been deactivated. Contact your administrator.',
+            ]);
+        }
 
         if (!$this->otpService->verify($user, $request->otp)) {
             return back()->withErrors(['otp' => 'Invalid or expired OTP']);

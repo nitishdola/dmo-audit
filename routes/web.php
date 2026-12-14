@@ -17,13 +17,19 @@ use App\Http\Controllers\DMO\MedicalAuditController;
 use App\Http\Controllers\DMO\BeneficiaryAuditController;
 
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AuditInsightController;
+use App\Http\Controllers\Admin\MisController;
+use App\Http\Controllers\Admin\AlertController;
 use App\Http\Controllers\Admin\AdminTelephonicAuditController;
 use App\Http\Controllers\Admin\AdminFieldVisitController;
 use App\Http\Controllers\Admin\AdminLiveAuditController;
 use App\Http\Controllers\Admin\AdminInfrastructureAuditController;
 use App\Http\Controllers\Admin\AuditSummaryImageController;
 use App\Http\Controllers\Admin\AuditSummaryController;
-
+use App\Http\Controllers\Admin\AdminMedicalAuditController;
+use App\Http\Controllers\Admin\AdminBeneficiaryAuditController;
+use App\Http\Controllers\Admin\DmoController;
+use App\Http\Controllers\Admin\HospitalController;
 
 /*
 |--------------------------------------------------------------------------
@@ -57,19 +63,18 @@ Route::middleware(['auth', 'role:admin'])
      ->name('admin.')
      ->group(function () {
          Route::get('dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+         Route::prefix('mis')->name('mis.')->group(function () {
+              Route::get('dmo',      [MisController::class, 'dmo'])->name('dmo');
+              Route::get('hospital', [MisController::class, 'hospital'])->name('hospital');
+         });
+         Route::get('alerts/{type?}', [AlertController::class, 'index'])
+              ->whereIn('type', ['oop', 'bed_money', 'not_found', 'infra_due', 'no_ot', 'no_home'])
+              ->name('alerts');
+         Route::get('dashboard/ai-summary', [AuditInsightController::class, 'show'])
+              ->middleware('throttle:20,1')
+              ->name('dashboard.ai-summary');
 
          Route::prefix('audit-summary')->name('audit-summary.')->group(function () {
-
-               // // View in browser — use this URL as the image src for WhatsApp Business API
-               // // or to test layout: GET /admin/audit-summary/image
-               // Route::get('image',   [AuditSummaryImageController::class, 'image'])   ->name('image');
-
-               // // Force browser file download: GET /admin/audit-summary/download
-               // Route::get('download',[AuditSummaryImageController::class, 'download'])->name('download');
-
-               // // Raw HTML preview (no Browsershot — for layout checking in browser):
-               // // GET /admin/audit-summary/preview
-               // Route::get('preview', [AuditSummaryImageController::class, 'preview']) ->name('preview');
 
                Route::get('send-whatsapp',  [AuditSummaryController::class, 'sendWhatsApp'])->name('send-whatsapp');
           });
@@ -102,15 +107,27 @@ Route::middleware(['auth', 'role:admin'])
                });
 
           Route::prefix('dmos')
-                    ->name('dmos.')
-                    ->group(function () {
-                         Route::get('/', [AuditController::class, 'telephonicAudits'])->name('index');
+               ->name('dmos.')
+               ->group(function () {
+                    Route::get('/',                 [DmoController::class, 'index'])->name('index');
+                    Route::get('/create',           [DmoController::class, 'create'])->name('create');
+                    Route::post('/',                [DmoController::class, 'store'])->name('store');
+                    Route::get('/{user}/edit',      [DmoController::class, 'edit'])->name('edit');
+                    Route::put('/{user}',           [DmoController::class, 'update'])->name('update');
+                    Route::patch('/{user}/deactivate', [DmoController::class, 'deactivate'])->name('deactivate');
+                    Route::patch('/{user}/activate',   [DmoController::class, 'activate'])->name('activate');
+                    Route::get('/{user}/districts', [DmoDistrictController::class, 'assignForm'])->name('districts');
+                    Route::post('/{user}/districts',[DmoDistrictController::class, 'assignDistricts'])->name('districts.store');
                });
 
           Route::prefix('hospitals')
                     ->name('hospitals.')
                     ->group(function () {
-                         Route::get('/', [AuditController::class, 'telephonicAudits'])->name('index');
+                         Route::get('/',                [HospitalController::class, 'index'])->name('index');
+                         Route::get('/create',          [HospitalController::class, 'create'])->name('create');
+                         Route::post('/',               [HospitalController::class, 'store'])->name('store');
+                         Route::get('/{hospital}/edit', [HospitalController::class, 'edit'])->name('edit');
+                         Route::put('/{hospital}',      [HospitalController::class, 'update'])->name('update');
                });
 
           Route::prefix('districts')
@@ -143,8 +160,22 @@ Route::middleware(['auth', 'role:admin'])
                          Route::get('/{id}',    [AdminLiveAuditController::class, 'show']) ->name('show');
                });
 
+               Route::prefix('beneficiary')
+                    ->name('beneficiary.')
+                    ->group(function () {
+                         Route::get('/',     [AdminBeneficiaryAuditController::class, 'index'])->name('index');
+                         Route::get('/{id}', [AdminBeneficiaryAuditController::class, 'show'])->name('show');
+                    });
+
+               Route::prefix('medical')
+                    ->name('medical.')
+                    ->group(function () {
+                         Route::get('/',     [AdminMedicalAuditController::class, 'index'])->name('index');
+                         Route::get('/{id}', [AdminMedicalAuditController::class, 'show'])->name('show');
+                    });
+
                Route::prefix('infra-audit')
-                    ->name('infra-audit.')
+                    ->name('infra_audit.')
                     ->group(function () {
                          Route::get('/', [AdminInfrastructureAuditController::class, 'index'])->name('index');
                          Route::get('/{id}',    [AdminInfrastructureAuditController::class, 'show']) ->name('show');
@@ -161,6 +192,11 @@ Route::middleware(['auth', 'role:dmo'])
      ->name('dmo.')
      ->group(function () {
           Route::get('dashboard', [DmoDashboardController::class, 'index'])->name('dashboard');
+
+          // Save as draft (Medical, Home Visit, Live, Infrastructure) — answers only
+          Route::post('drafts/{form}/{key}',   [\App\Http\Controllers\DMO\AuditDraftController::class, 'save'])->name('drafts.save');
+          Route::delete('drafts/{form}/{key}', [\App\Http\Controllers\DMO\AuditDraftController::class, 'destroy'])->name('drafts.destroy');
+
           Route::prefix('audits')
           ->name('audits.')
           ->group(function () {
@@ -185,20 +221,24 @@ Route::middleware(['auth', 'role:dmo'])
                Route::prefix('medical')
                     ->name('medical.')
                     ->group(function () {
+                         Route::get('/', [MedicalAuditController::class, 'viewAudits'])->name('all');
                          Route::get('/view/{id}', [MedicalAuditController::class, 'medicalAuditForm'])->name('view');
                          Route::post('/view/{id}', [MedicalAuditController::class, 'storeMedicalAudit'])->name('store');
+                         Route::get('/show/{id}', [MedicalAuditController::class, 'showMedicalAudit'])->name('show');
                });
 
                Route::prefix('beneficiary-audit')
                     ->name('beneficiary_audit.')
                     ->group(function () {
+                         Route::get('/', [BeneficiaryAuditController::class, 'viewAudits'])->name('all');
                          Route::get('/view/{id}', [BeneficiaryAuditController::class, 'beneficiaryyAuditForm'])->name('view');
                          Route::post('/view/{id}', [BeneficiaryAuditController::class, 'storeBeneficiaryAudit'])->name('store');
+                         Route::get('/show/{id}', [BeneficiaryAuditController::class, 'showBeneficiaryAudit'])->name('show');
                });
 
 
                Route::prefix('live-audit')
-                    ->name('live-audit.')
+                    ->name('live_audit.')
                     ->group(function () {
                          Route::get( '/=',    [LiveAuditController::class, 'viewAll'])->name('all');
                          Route::get( '/create',    [LiveAuditController::class, 'create'])->name('create');
@@ -224,3 +264,4 @@ Route::middleware(['auth', 'role:dmo'])
           });
           
      });
+

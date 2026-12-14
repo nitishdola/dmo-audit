@@ -10,6 +10,13 @@ use App\Models\Audits\MedicalAuditAttachment;
 use Illuminate\Support\Facades\DB;
 class MedicalAuditController extends Controller
 {
+    public function viewAudits(Request $request) {
+        $query = MedicalAudit::with('pmjay_treatment', 'pmjay_treatment.hospital')->where('submitted_by', auth()->user()->id);
+        \App\Services\DmoAuditFilter::apply($query, 'medical', $request);
+        $audits = $query->latest()->paginate(600)->withQueryString(); 
+        return view('dmo.audits.medical.view_all_audits', compact('audits'));
+    }
+
     public function medicalAuditForm(Request $request, $id)
     {
         $audit = PmjayTreatment::with([
@@ -17,12 +24,27 @@ class MedicalAuditController extends Controller
                 'audit',
                 'telephonicAudit.audit_conclusion'
             ])->findOrFail($id); 
-        return view('dmo.audits.medical.form', compact('audit'));
+
+        // Already audited? Show it as Completed, with the saved answers (read-only).
+        $done = MedicalAudit::with(['submittedBy:id,name', 'attachments' => fn ($q) => $q->orderBy('sort_order')])
+            ->where('audit_id', $audit->id)
+            ->latest()
+            ->first();
+
+        return view('dmo.audits.medical.form', compact('audit', 'done'));
     }
 
     public function storeMedicalAudit(Request $request, $auditId)
     {
         $audit = PmjayTreatment::findOrFail($auditId);
+
+        if (MedicalAudit::where('audit_id', $audit->id)->exists()) {
+            return redirect()->route('dmo.audits.medical.view', $audit->id)
+                ->with('error', 'A Medical Audit has already been submitted for this case.');
+        }
+
+        // Device location at submission (required)
+        $request->validate(\App\Support\AuditExtras::rules(), \App\Support\AuditExtras::messages());
 
         $validated = $request->validate([
 
@@ -47,8 +69,22 @@ class MedicalAuditController extends Controller
             'indoor_register' => 'required|in:Yes,No,NA',
             'indoor_register_remarks' => 'nullable|string|max:500',
 
-            'ot_register' => 'required|in:Yes,No,NA',
+            // ── Surgical-only checks ──
+            'ot_register' => 'required_if:treatment_type,Surgical|nullable|in:Yes,No,NA',
             'ot_register_remarks' => 'nullable|string|max:500',
+
+            'ot_notes_available' => 'required_if:treatment_type,Surgical|nullable|in:Yes,No,NA',
+            'ot_notes_available_remarks' => 'nullable|string|max:500',
+
+            'ot_notes_complete' => 'required_if:treatment_type,Surgical|nullable|in:Yes,No,NA',
+            'ot_notes_complete_remarks' => 'nullable|string|max:500',
+
+            'ot_notes_align' => 'required_if:treatment_type,Surgical|nullable|in:Yes,No,NA',
+            'ot_notes_align_remarks' => 'nullable|string|max:500',
+
+            'pre_anaesthesia' => 'required_if:treatment_type,Surgical|nullable|in:Yes,No,NA',
+            'pre_anaesthesia_remarks' => 'nullable|string|max:500',
+            // ─────────────────────────
 
             'lab_register' => 'required|in:Yes,No,NA',
             'lab_register_remarks' => 'nullable|string|max:500',
@@ -58,18 +94,6 @@ class MedicalAuditController extends Controller
 
             'ipd_aligns' => 'required|in:Yes,No,NA',
             'ipd_aligns_remarks' => 'nullable|string|max:500',
-
-            'ot_notes_available' => 'required|in:Yes,No,NA',
-            'ot_notes_available_remarks' => 'nullable|string|max:500',
-
-            'ot_notes_complete' => 'required|in:Yes,No,NA',
-            'ot_notes_complete_remarks' => 'nullable|string|max:500',
-
-            'ot_notes_align' => 'required|in:Yes,No,NA',
-            'ot_notes_align_remarks' => 'nullable|string|max:500',
-
-            'pre_anaesthesia' => 'required|in:Yes,No,NA',
-            'pre_anaesthesia_remarks' => 'nullable|string|max:500',
 
             'nursing_notes_available' => 'required|in:Yes,No,NA',
             'nursing_notes_available_remarks' => 'nullable|string|max:500',
@@ -108,6 +132,13 @@ class MedicalAuditController extends Controller
             'attachments.*.file' => 'required|file|mimes:jpeg,jpg,png,pdf|max:10240',
         ]);
 
+        if ($validated['treatment_type'] === 'Medical') {
+            foreach (['ot_register', 'ot_notes_available', 'ot_notes_complete', 'ot_notes_align', 'pre_anaesthesia'] as $f) {
+                $validated[$f] = null;
+                $validated["{$f}_remarks"] = null;
+            }
+        }
+
         DB::transaction(function () use ($validated, $request, $auditId) {
 
             $visit = MedicalAudit::create(array_merge(
@@ -117,6 +148,7 @@ class MedicalAuditController extends Controller
                     'submitted_by' => auth()->id(),
                 ]
             ));
+            $visit->forceFill(\App\Support\AuditExtras::attributes($request))->save();
 
             foreach ($request->file('attachments', []) as $index => $attachment) {
 
@@ -135,8 +167,27 @@ class MedicalAuditController extends Controller
         });
 
 
+        \App\Models\AuditDraft::forget('medical', $auditId);
+
         return redirect()
             ->route('dmo.audits.medical.all')
             ->with('success', 'Medical Audit submitted successfully.');
+    }
+
+    /**
+     * Show details of a submitted Medical Audit.
+     * Note: $id here is the MedicalAudit id (not the PmjayTreatment id used by the form).
+     */
+    public function showMedicalAudit($id)
+    {
+        $audit = MedicalAudit::with([
+                'pmjay_treatment',
+                'pmjay_treatment.hospital',
+                'attachments' => fn ($q) => $q->orderBy('sort_order'),
+            ])
+            ->where('submitted_by', auth()->id()) // DMO can only view their own submissions
+            ->findOrFail($id);
+
+        return view('dmo.audits.medical.show', compact('audit'));
     }
 }
